@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The GitHub Action and `incident2chaos badge` (release 0.3.0):
+  - The badge reads "Primary faults we can inject: A of S (P%)", where S counts the reports that state a primary fault, each report once, and A those whose primary fault Chaos Mesh or LitmusChaos injects directly. It replaces "chaos coverage P%". The percentage rounds halves up.
+  - A folder whose reports state no primary fault now fails with exit code 2, with or without `min-share`, and gets a grey "No primary faults stated" badge with no percentage; the log lists each report read and why it could not be scored. Before, it passed with a badge of 0 percent when no minimum was set.
+  - Exit code 1 only when the share is below `min-share`, compared exactly ("0.3" passes 3 of 10). A `min-share` outside 0 to 1 is refused with exit code 2. 0 of 5 passes with no minimum or a minimum of 0.
+  - The log gives the reports read, the reports that state a primary fault, the matched count with one decimal, and the counts that are approximation only or not injectable.
+  - The action installs the package into its own virtual environment from a copy of its source, so it leaves the team's Python and PATH as they were and writes no file but the badge. It names an author and branding for GitHub Marketplace, and the action test runs on Linux and Windows.
 - The teaching lab installs release 0.2.1 in place of 0.1.2, and its three readings are GitHub reports (corpus rows 420, P45 and P48) in place of the three Cloudflare reports withdrawn in release 0.2.0. Its questions, its answer key and `run_lab.py` follow the new reports and the figures of codebook version 3.
 
 ## 0.2.1, Nov 2026

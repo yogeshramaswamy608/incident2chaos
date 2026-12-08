@@ -66,16 +66,42 @@ Each report's injectability is derived from its primary fault class and its prov
 
 ## A coverage badge for your own postmortems
 
-Code your team's postmortems as YAML files like the example above, in one folder, and add this step to a GitHub Actions workflow:
+Code your team's postmortems as YAML files like the example above, in one folder, and add this workflow to your repository, for example as `.github/workflows/chaos-coverage.yml`:
 
 ```yaml
-- uses: yogeshramaswamy608/incident2chaos@v0.2.1
-  with:
-    reports: postmortems/coded
-    badge: .github/badges/chaos-coverage.svg
+name: chaos coverage
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: yogeshramaswamy608/incident2chaos@v0.3.0
+        with:
+          reports: postmortems/coded
+          badge: .github/badges/chaos-coverage.svg
+          min-share: "0.5"   # optional
 ```
 
-The step writes a badge with the share of your incidents whose primary failure Chaos Mesh or LitmusChaos can inject directly. Give `min-share: 0.5` to fail the step below 50 percent. The same works locally: `incident2chaos badge --reports postmortems/coded --out chaos-coverage.svg`.
+On each run the step reads every coded report in the folder and counts the reports that state a primary fault. Of those, it counts the ones whose primary fault Chaos Mesh or LitmusChaos can inject directly, and writes a badge such as "Primary faults we can inject: 3 of 5 (60%)". Each report counts once, even when several reports name the same fault class. The log shows the same count with one decimal, and how many reports stated no primary fault and were left out.
+
+The step fails in three cases:
+
+| Case | Exit code | Badge |
+| --- | --- | --- |
+| The share is below `min-share` (exactly at it passes) | 1 | The count and percentage |
+| The folder holds no coded report | 2 | None written |
+| No report in the folder states a primary fault | 2 | Grey, "No primary faults stated", no percentage |
+
+Without `min-share`, or with `min-share: "0"`, any scored result passes, 0 of 5 included.
+
+The step runs no fault experiment, contacts no cluster, reads no secret or token and sends nothing from your reports anywhere. The badge is the only file it writes; whether to commit or publish it is your team's choice. It installs incident2chaos into its own virtual environment, so your later steps keep their own Python.
+
+A matched report is a candidate for a drill: run its experiment in staging (`incident2chaos generate --report FILE`) and check that the service recovers. A report whose primary fault has no direct match shows a failure your team still has to find a way to test.
+
+The same check works locally: `incident2chaos badge --reports postmortems/coded --out chaos-coverage.svg`.
 
 ## Coding a new report
 

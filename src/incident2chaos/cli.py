@@ -1,13 +1,14 @@
-"""Command line: incident2chaos faults | generate | coverage."""
+"""Command line: incident2chaos faults | generate | coverage | badge."""
 
 import argparse
 import json
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 from . import __version__
 from .codebook import CHAOS_MESH_COMMIT, CODEBOOK_VERSION, LITMUS_CHARTS_COMMIT, fault_classes, triggers
-from .badge import badge_svg, reports_coverage
+from .badge import LABEL, NONE_STATED, badge_svg, badge_value, reports_coverage
 from .coverage import format_table, measure
 from .generate import TOOLS, corpus_rows, experiments, load_report, render, report_from_corpus
 from .recipes import Target
@@ -63,16 +64,39 @@ def cmd_coverage(args):
     return 1 if mismatches else 0
 
 
+def _share(text):
+    """A minimum share from 0 to 1, read exactly ("0.3" is 3/10), so 3 of 10 is not below it."""
+    try:
+        value = Fraction(text)
+    except (ValueError, ZeroDivisionError):
+        raise argparse.ArgumentTypeError(f"{text!r} is not a number from 0 to 1")
+    if not 0 <= value <= 1:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a number from 0 to 1")
+    return value
+
+
 def cmd_badge(args):
     result = reports_coverage(args.reports)
     if result["reports"] == 0:
         print(f"no coded reports (.yaml, .yml, .json) under {args.reports}", file=sys.stderr)
         return 2
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-    Path(args.out).write_text(badge_svg(result["A_share"]), encoding="utf-8")
-    print(f"{result['A']} of {result['stated']} coded reports have a directly injectable primary fault "
-          f"({100 * result['A_share']:.1f}%); badge written to {args.out}")
-    if args.min_share is not None and result["A_share"] < args.min_share:
+    Path(args.out).write_text(badge_svg(result), encoding="utf-8")
+    if result["stated"] == 0:
+        print(f"read {result['reports']} coded report(s) under {args.reports}; none states a primary fault, "
+              f"so none can be scored and no share is given:", file=sys.stderr)
+        for name in result["not_stated"]:
+            print(f"  {name}: primary fault not stated (F99, or no primary_fault and no faults)", file=sys.stderr)
+        print(f"badge \"{NONE_STATED}\" written to {args.out}", file=sys.stderr)
+        return 2
+    exact = 100 * result["A"] / result["stated"]
+    print(f"read {result['reports']} coded report(s) under {args.reports}; {result['stated']} state a primary fault, "
+          f"{result['reports'] - result['stated']} do not and are not counted")
+    print(f"{result['A']} of {result['stated']} have a primary fault Chaos Mesh or LitmusChaos can inject directly "
+          f"({exact:.1f}%); {result['P']} only by approximation, {result['N']} not at all")
+    print(f"badge \"{LABEL}: {badge_value(result)}\" written to {args.out}")
+    if args.min_share is not None and Fraction(result["A"], result["stated"]) < args.min_share:
+        print(f"the share is below the minimum share {float(args.min_share):g}: the check fails", file=sys.stderr)
         return 1
     return 0
 
@@ -116,7 +140,8 @@ def main(argv=None):
     p = sub.add_parser("badge", help="coverage of your own coded postmortems, written as an SVG badge")
     p.add_argument("--reports", required=True, help="folder of coded reports, YAML or JSON")
     p.add_argument("--out", default="chaos-coverage.svg", help="where to write the badge")
-    p.add_argument("--min-share", type=float, help="fail when the directly injectable share is below this (0 to 1)")
+    p.add_argument("--min-share", type=_share,
+                   help="fail when the share of reports with a directly injectable primary fault is below this (0 to 1)")
     p.set_defaults(func=cmd_badge)
 
     args = parser.parse_args(argv)

@@ -317,7 +317,86 @@ def test_badge_over_a_folder_of_reports(tmp_path, capsys):
     folder = str(ROOT / "tools" / "e2e" / "badge_reports")
     assert cli.main(["badge", "--reports", folder, "--out", str(out)]) == 0
     svg = out.read_text()
-    assert svg.startswith("<svg") and "chaos coverage: 50%" in svg
-    assert "1 of 2 coded reports" in capsys.readouterr().out
+    assert svg.startswith("<svg") and "Primary faults we can inject: 1 of 2 (50%)" in svg
+    assert "1 of 2 have a primary fault" in capsys.readouterr().out
     assert cli.main(["badge", "--reports", folder, "--out", str(out), "--min-share", "0.9"]) == 1
+    assert cli.main(["badge", "--reports", folder, "--out", str(out), "--min-share", "0.5"]) == 0
     assert cli.main(["badge", "--reports", str(tmp_path / "empty"), "--out", str(out)]) == 2
+
+
+def _coded(folder, name, primary, faults=None):
+    folder.mkdir(parents=True, exist_ok=True)
+    text = f"id: {name}\ntitle: {name}\n"
+    if faults is not None:
+        text += f"faults: [{', '.join(faults)}]\n"
+    if primary:
+        text += f"primary_fault: {primary}\n"
+    (folder / f"{name}.yaml").write_text(text, encoding="utf-8")
+
+
+def test_badge_three_of_five_and_each_report_counted_once(tmp_path, capsys):
+    reports = tmp_path / "postmortems" / "coded"
+    _coded(reports, "a1", "F9", ["F9", "F15", "F16"])   # direct, three faults listed, counted once
+    _coded(reports, "a2", "F1")
+    _coded(reports, "a3", "F1")                          # the same fault class again, its own report
+    _coded(reports, "p1", "F15")                         # approximation only
+    _coded(reports, "n1", "F4")                          # not injectable
+    _coded(reports, "x1", "F99")                         # not stated, not counted in the five
+    out = tmp_path / "badge.svg"
+    assert cli.main(["badge", "--reports", str(reports), "--out", str(out)]) == 0
+    svg = out.read_text()
+    assert "Primary faults we can inject: 3 of 5 (60%)" in svg and "chaos coverage" not in svg
+    log = capsys.readouterr().out
+    assert "read 6 coded report(s)" in log and "5 state a primary fault, 1 do not" in log
+    assert "3 of 5 have a primary fault" in log and "(60.0%)" in log
+    assert sorted(p.name for p in tmp_path.rglob("*") if p.is_file()) == [
+        "a1.yaml", "a2.yaml", "a3.yaml", "badge.svg", "n1.yaml", "p1.yaml", "x1.yaml"]
+
+
+def test_badge_zero_of_five_passes_without_a_positive_minimum(tmp_path):
+    reports = tmp_path / "coded"
+    for i in range(3):
+        _coded(reports, f"p{i}", "F15")
+    for i in range(2):
+        _coded(reports, f"n{i}", "F4")
+    out = tmp_path / "badge.svg"
+    assert cli.main(["badge", "--reports", str(reports), "--out", str(out)]) == 0
+    assert "Primary faults we can inject: 0 of 5 (0%)" in out.read_text()
+    assert cli.main(["badge", "--reports", str(reports), "--out", str(out), "--min-share", "0"]) == 0
+    assert cli.main(["badge", "--reports", str(reports), "--out", str(out), "--min-share", "0.01"]) == 1
+
+
+def test_badge_fails_grey_when_no_report_states_a_primary_fault(tmp_path, capsys):
+    reports = tmp_path / "coded"
+    _coded(reports, "r1", "F99")
+    _coded(reports, "r2", None, [])
+    out = tmp_path / "badge.svg"
+    for extra in ([], ["--min-share", "0"], ["--min-share", "0.5"]):
+        assert cli.main(["badge", "--reports", str(reports), "--out", str(out)] + extra) == 2
+        svg = out.read_text()
+        assert "No primary faults stated" in svg and "%" not in svg and 'fill="#555"' in svg
+        assert 'fill="#B42318"' not in svg and 'fill="#1F7A3D"' not in svg and 'fill="#B7791F"' not in svg
+        err = capsys.readouterr().err
+        assert "read 2 coded report(s)" in err and "none states a primary fault" in err
+        assert "r1.yaml" in err and "r2.yaml" in err
+
+
+def test_badge_minimum_is_exact(tmp_path):
+    reports = tmp_path / "coded"
+    for i in range(3):
+        _coded(reports, f"a{i}", "F1")
+    for i in range(7):
+        _coded(reports, f"p{i}", "F15")
+    out = tmp_path / "badge.svg"
+    # 3 of 10 is exactly 0.3; a float comparison (3/10 < 0.3 * 10 / 10) must not fail it.
+    assert cli.main(["badge", "--reports", str(reports), "--out", str(out), "--min-share", "0.3"]) == 0
+    assert cli.main(["badge", "--reports", str(reports), "--out", str(out), "--min-share", "0.31"]) == 1
+    for bad in ("1.5", "-0.1", "half", "nan"):
+        with pytest.raises(SystemExit) as stop:
+            cli.main(["badge", "--reports", str(reports), "--out", str(out), "--min-share", bad])
+        assert stop.value.code == 2
+
+
+def test_badge_percent_rounds_halves_up():
+    from incident2chaos.badge import whole_percent
+    assert [whole_percent(1, 8), whole_percent(3, 8), whole_percent(2, 3), whole_percent(0, 5)] == [13, 38, 67, 0]
