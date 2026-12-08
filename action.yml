@@ -1,5 +1,18 @@
 name: incident2chaos coverage badge
-description: Measures how many of your coded postmortems a chaos tool can reproduce, and writes an SVG badge.
+description: Counts how many of your coded postmortems name a primary fault Chaos Mesh or LitmusChaos can inject, and writes a badge.
+author: Yogesh Ramaswamy
+branding:
+  icon: check-circle
+  color: gray-dark
+
+# What the step does: installs incident2chaos into its own Python, reads the coded reports under
+# `reports`, prints how many state a primary fault and how many of those a chaos tool injects
+# directly, and writes one SVG badge to `badge`. The badge is the only file it writes.
+# What it never does: it runs no fault experiment, contacts no cluster, reads no secret and no
+# token, and sends nothing from the reports anywhere. Committing the badge is the team's choice.
+# Exit codes: 0 scored and at or above min-share (or no min-share); 1 below min-share;
+# 2 no coded reports, or none states a primary fault (a grey "No primary faults stated" badge).
+
 inputs:
   reports:
     description: Folder of postmortems coded under the incident2chaos codebook (YAML or JSON)
@@ -8,24 +21,46 @@ inputs:
     description: Path of the SVG badge to write
     default: .github/badges/chaos-coverage.svg
   min-share:
-    description: Fail the step when the directly injectable share is below this value (0 to 1)
+    description: Fail the step when the share of reports with a directly injectable primary fault is below this value (0 to 1); empty for no minimum
     default: ""
+
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@v5
+    # update-environment false: the step's Python stays off the PATH, so the team's later steps
+    # keep their own Python.
+    - id: python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: "3.12"
-    - shell: bash
-      run: pip install --quiet "${{ github.action_path }}"
+        update-environment: false
+    - id: install
+      shell: bash
+      env:
+        I2C_PYTHON: ${{ steps.python.outputs.python-path }}
+        I2C_SOURCE: ${{ github.action_path }}
+      # The package is copied out of the action's folder first, so the build writes nothing there,
+      # and installed into its own virtual environment under the runner's temporary folder.
+      run: |
+        src="$RUNNER_TEMP/incident2chaos-src"
+        rm -rf "$src" && mkdir -p "$src/data"
+        cp -R "$I2C_SOURCE/src" "$I2C_SOURCE/pyproject.toml" "$I2C_SOURCE/README.md" \
+          "$I2C_SOURCE/LICENSE" "$I2C_SOURCE/NOTICE" "$src/"
+        cp "$I2C_SOURCE/data/LICENSE" "$src/data/LICENSE"
+        "$I2C_PYTHON" -m venv "$RUNNER_TEMP/incident2chaos-venv"
+        if [ "$RUNNER_OS" = "Windows" ]; then bin="$RUNNER_TEMP/incident2chaos-venv/Scripts"; else bin="$RUNNER_TEMP/incident2chaos-venv/bin"; fi
+        "$bin/python" -m pip install --quiet --disable-pip-version-check "$src"
+        echo "bin=$bin" >> "$GITHUB_OUTPUT"
     - shell: bash
       env:
         I2C_REPORTS: ${{ inputs.reports }}
         I2C_BADGE: ${{ inputs.badge }}
         I2C_MIN: ${{ inputs.min-share }}
+        I2C_BIN: ${{ steps.install.outputs.bin }}
       run: |
+        i2c="$I2C_BIN/incident2chaos"
         if [ -n "$I2C_MIN" ]; then
-          incident2chaos badge --reports "$I2C_REPORTS" --out "$I2C_BADGE" --min-share "$I2C_MIN"
+          "$i2c" badge --reports "$I2C_REPORTS" --out "$I2C_BADGE" --min-share "$I2C_MIN"
         else
-          incident2chaos badge --reports "$I2C_REPORTS" --out "$I2C_BADGE"
+          "$i2c" badge --reports "$I2C_REPORTS" --out "$I2C_BADGE"
         fi

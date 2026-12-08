@@ -1,5 +1,11 @@
 name: badge action
 
+# Runs the action from this repository as a team would, on Linux and Windows:
+#   1. two coded reports, one directly injectable: badge "1 of 2 (50%)", and the badge is the
+#      only file the run adds to the checkout;
+#   2. the same with min-share 0.5 passes (exactly 50 percent) and with 0.9 fails;
+#   3. a folder whose reports state no primary fault fails with a grey "No primary faults stated" badge.
+
 on:
   push:
   pull_request:
@@ -9,12 +15,55 @@ permissions:
 
 jobs:
   badge:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
+
       - uses: ./
         with:
           reports: tools/e2e/badge_reports
           badge: badge-out/chaos-coverage.svg
-      - run: |
-          grep -q "chaos coverage: 50%" badge-out/chaos-coverage.svg
+      - name: Badge text, and the badge is the only new file
+        run: |
+          grep -q "Primary faults we can inject: 1 of 2 (50%)" badge-out/chaos-coverage.svg
+          test "$(git status --porcelain)" = "?? badge-out/"
+          test "$(ls badge-out)" = "chaos-coverage.svg"
+
+      - uses: ./
+        with:
+          reports: tools/e2e/badge_reports
+          badge: badge-out/at-minimum.svg
+          min-share: "0.5"
+
+      - id: below
+        continue-on-error: true
+        uses: ./
+        with:
+          reports: tools/e2e/badge_reports
+          badge: badge-out/below-minimum.svg
+          min-share: "0.9"
+      - name: Below the minimum fails
+        run: test "${{ steps.below.outcome }}" = "failure"
+
+      - name: Reports that state no primary fault
+        run: |
+          mkdir -p none-stated
+          printf 'id: r1\ntitle: r1\nprimary_fault: F99\n' > none-stated/r1.yaml
+      - id: none
+        continue-on-error: true
+        uses: ./
+        with:
+          reports: none-stated
+          badge: badge-out/none-stated.svg
+      - name: No primary fault stated fails, grey badge without a percentage
+        run: |
+          test "${{ steps.none.outcome }}" = "failure"
+          grep -q "No primary faults stated" badge-out/none-stated.svg
+          ! grep -q "%" badge-out/none-stated.svg
