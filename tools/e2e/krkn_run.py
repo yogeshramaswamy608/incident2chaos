@@ -4,7 +4,7 @@ Usage (from the root of incident2chaos): python tools/e2e/krkn_run.py REPORT KRK
 KRKN_CHECKOUT is krkn-chaos/krkn at the commit of src/incident2chaos/data/krkn_mapping.json, with its
 requirements installed. Each file runs alone through Krkn's run_kraken.py, with Krkn's own CI configuration
 (CI/config/common_test_config.yaml) and its telemetry, alerts and metrics turned off. Node scenarios target the
-kind node kind-worker, since kind does not label its nodes as workers. A file passes when Krkn exits with code 0
+node that runs the test pods, by name, since kind does not label its nodes as workers. A file passes when Krkn exits with code 0
 and its log reports no "no targets found" (Krkn exits 0 when a selector matches nothing). Files that need a cloud or bare-metal nodes (node stop, zone outage, disk detach) and
 Node Interface Down, which would cut a kind node off for good, are listed as not run.
 Writes krkn-e2e-result.txt and exits 1 on any failure.
@@ -13,6 +13,7 @@ Writes krkn-e2e-result.txt and exits 1 on any failure.
 import subprocess
 import sys
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import yaml
@@ -20,8 +21,7 @@ import yaml
 from incident2chaos.generate import experiments, krkn_files, load_report
 from incident2chaos.recipes import Target
 
-TARGET = Target(namespace="shop", label="app=my-service", service="my-service", port=80, node="kind-worker",
-                duration_seconds=20)
+TARGET = Target(namespace="shop", label="app=my-service", service="my-service", port=80, duration_seconds=20)
 NOT_ON_KIND = {"node_scenarios", "zone_outages_scenarios"}
 
 
@@ -41,7 +41,10 @@ def main(report_path, checkout):
     out = Path("krkn-e2e").resolve()
     out.mkdir(exist_ok=True)
     report = load_report(report_path)
-    items = experiments(report, tool="krkn", target=TARGET, all_faults=True)
+    node = subprocess.run(["kubectl", "-n", "shop", "get", "pods", "-l", "app=my-service", "-o",
+                           "jsonpath={.items[0].spec.nodeName}"], capture_output=True, text=True, check=True).stdout
+    target = replace(TARGET, node=node)
+    items = experiments(report, tool="krkn", target=target, all_faults=True)
     files = krkn_files(report, items, folder=str(out))
     results = []
     for item in items:
