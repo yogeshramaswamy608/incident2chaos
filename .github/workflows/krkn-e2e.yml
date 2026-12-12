@@ -25,14 +25,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
+      # The kind action works in the workspace itself, so both checkouts come after it.
+      - name: Create a multi-node kind cluster, as Krkn's CI does
+        uses: redhat-chaos/actions/kind@aa421229ca6d4ad13785039d0736611c6439fc3e
       - uses: actions/checkout@v4
+        with:
+          path: i2c
       - uses: actions/checkout@v4
         with:
           repository: krkn-chaos/krkn
           ref: ${{ env.KRKN_COMMIT }}
           path: krkn
-      - name: Create a multi-node kind cluster, as Krkn's CI does
-        uses: redhat-chaos/actions/kind@aa421229ca6d4ad13785039d0736611c6439fc3e
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -41,18 +44,19 @@ jobs:
           sudo apt-get install -y build-essential python3-dev
           pip install --upgrade pip
           pip install -r krkn/requirements.txt
-          pip install .
+          pip install ./i2c
       - name: Deploy the test services
         run: |
           kubectl get nodes --show-labels
-          kubectl apply -f tools/e2e/app.yaml
+          kubectl apply -f i2c/tools/e2e/app.yaml
           kubectl -n shop rollout status deploy/my-service --timeout=180s
       - name: Run every Krkn scenario file
-        run: python tools/e2e/krkn_run.py tools/e2e/all_faults.yaml krkn
+        working-directory: i2c
+        run: python tools/e2e/krkn_run.py tools/e2e/all_faults.yaml ../krkn
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: krkn-e2e-result
           path: |
-            krkn-e2e-result.txt
-            krkn-e2e/
+            i2c/krkn-e2e-result.txt
+            i2c/krkn-e2e/
