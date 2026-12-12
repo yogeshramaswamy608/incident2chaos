@@ -1,0 +1,62 @@
+name: krkn end-to-end
+
+# Runs every Krkn scenario file the tool writes, one at a time, with Krkn itself on a kind cluster:
+# Krkn at the commit the author's Krkn lines were checked against, the kind setup Krkn's own CI uses.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - "src/incident2chaos/krkn.py"
+      - "src/incident2chaos/data/krkn_mapping.json"
+      - "tools/e2e/krkn_run.py"
+      - ".github/workflows/krkn-e2e.yml"
+
+permissions:
+  contents: read
+
+env:
+  KRKN_COMMIT: 4d675403f971744cf6ade119479d941ad98a53d0
+
+jobs:
+  krkn:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      # The kind action works in the workspace itself, so both checkouts come after it.
+      - name: Create a multi-node kind cluster, as Krkn's CI does
+        uses: redhat-chaos/actions/kind@aa421229ca6d4ad13785039d0736611c6439fc3e
+      - uses: actions/checkout@v4
+        with:
+          path: i2c
+      - uses: actions/checkout@v4
+        with:
+          repository: krkn-chaos/krkn
+          ref: ${{ env.KRKN_COMMIT }}
+          path: krkn
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Krkn and incident2chaos
+        run: |
+          sudo apt-get install -y build-essential python3-dev
+          pip install --upgrade pip
+          pip install -r krkn/requirements.txt
+          pip install ./i2c
+      - name: Deploy the test services
+        run: |
+          kubectl get nodes --show-labels
+          kubectl apply -f i2c/tools/e2e/app.yaml
+          kubectl -n shop rollout status deploy/my-service --timeout=180s
+      - name: Run every Krkn scenario file
+        working-directory: i2c
+        run: python tools/e2e/krkn_run.py tools/e2e/all_faults.yaml ../krkn
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: krkn-e2e-result
+          path: |
+            i2c/krkn-e2e-result.txt
+            i2c/krkn-e2e/

@@ -10,6 +10,7 @@ from collections import Counter, defaultdict
 
 from .codebook import injectability
 from .generate import corpus_rows
+from .krkn import krkn_injectability
 
 
 def wilson(successes, total, z=1.959963984540054):
@@ -33,9 +34,18 @@ def _group_key(row, by):
     return "All"
 
 
-def measure(rows=None, by=None):
-    """Return coverage figures overall and, optionally, by source, year or trigger."""
+def measure(rows=None, by=None, tool=None):
+    """Return coverage figures overall and, optionally, by source, year or trigger.
+
+    With tool="krkn" the injectability comes from the author's Krkn lines; the corpus stores no Krkn
+    values, so nothing is checked against a stored value.
+    """
     rows = corpus_rows() if rows is None else rows
+    if tool == "krkn":
+        def derive(fault, source):
+            return krkn_injectability(fault)
+    else:
+        derive = injectability
     mismatches = []
     groups = defaultdict(Counter)
     for row in rows:
@@ -44,13 +54,13 @@ def measure(rows=None, by=None):
         if row["in_scope"] != "yes":
             continue
         groups[key]["in_scope"] += 1
-        derived = injectability(row["fault_primary"], row["source"])
-        if derived != row["injectability_primary"]:
+        derived = derive(row["fault_primary"], row["source"])
+        if tool != "krkn" and derived != row["injectability_primary"]:
             mismatches.append(row["corpus_no"])
         groups[key][derived] += 1
         if derived != "NS":
             listed = [row["fault_primary"]] + [f for f in row["faults"].split(";") if f and f != "F99"]
-            if any(injectability(f, row["source"]) == "A" for f in listed):
+            if any(derive(f, row["source"]) == "A" for f in listed):
                 groups[key]["any_A"] += 1
     result = []
     for key in sorted(groups, key=lambda k: (k == "All", k)):
@@ -65,7 +75,7 @@ def measure(rows=None, by=None):
     return result, mismatches
 
 
-def format_table(result):
+def format_table(result, tool=None):
     """Plain-text table of coverage figures."""
     header = (f"{'group':<30} {'reports':>7} {'in scope':>8} {'A':>5} {'P':>5} {'N':>3} {'NS':>3}  "
               f"{'A share (95% Wilson)':<24} {'any fault A':>11}")
@@ -75,6 +85,11 @@ def format_table(result):
         lines.append(f"{r['group']:<30} {r['reports']:>7} {r['in_scope']:>8} {r['A']:>5} {r['P']:>5} "
                      f"{r['N']:>3} {r['not_stated']:>3}  {share:<24} {r['any_fault_A']:>11}")
     lines.append("")
-    lines.append("A: directly injectable by Chaos Mesh or LitmusChaos. P: approximation only. N: not injectable. "
-                 "NS: primary fault not stated. Shares use the in-scope reports with a stated primary fault.")
+    if tool == "krkn":
+        lines.append("A: Krkn injects the class directly, P: only by approximation, N: not at all, each under the "
+                     "author's Krkn line (F12 direct only on bare-metal nodes). NS: primary fault not stated. Shares "
+                     "use the in-scope reports with a stated primary fault.")
+    else:
+        lines.append("A: directly injectable by Chaos Mesh or LitmusChaos. P: approximation only. N: not injectable. "
+                     "NS: primary fault not stated. Shares use the in-scope reports with a stated primary fault.")
     return "\n".join(lines)

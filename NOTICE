@@ -6,6 +6,10 @@ chaos-charts repository, https://github.com/litmuschaos/chaos-charts, commit b26
 in src/incident2chaos/templates/litmus/, licensed under the Apache License 2.0.
 Copyright The LitmusChaos Authors.
 
+The Krkn scenario files the tool writes follow the example scenario files of the Krkn repository,
+https://github.com/krkn-chaos/krkn, commit 4d67540, licensed under the Apache License 2.0.
+Copyright The Krkn Authors.
+
 The tests include resource schemas from Chaos Mesh, https://github.com/chaos-mesh/chaos-mesh,
 commit e636338c (config/crd/bases), and from the LitmusChaos chaos-operator,
 https://github.com/litmuschaos/chaos-operator, commit 01a76ca (deploy/chaos_crds.yaml),
