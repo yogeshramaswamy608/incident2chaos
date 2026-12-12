@@ -3,8 +3,9 @@
 Usage (from the root of incident2chaos): python tools/e2e/krkn_run.py REPORT KRKN_CHECKOUT
 KRKN_CHECKOUT is krkn-chaos/krkn at the commit of src/incident2chaos/data/krkn_mapping.json, with its
 requirements installed. Each file runs alone through Krkn's run_kraken.py, with Krkn's own CI configuration
-(CI/config/common_test_config.yaml) and its telemetry, alerts and metrics turned off. A file passes when Krkn
-exits with code 0. Files that need a cloud or bare-metal nodes (node stop, zone outage, disk detach) and
+(CI/config/common_test_config.yaml) and its telemetry, alerts and metrics turned off. Node scenarios target the
+kind node kind-worker, since kind does not label its nodes as workers. A file passes when Krkn exits with code 0
+and its log reports no "no targets found" (Krkn exits 0 when a selector matches nothing). Files that need a cloud or bare-metal nodes (node stop, zone outage, disk detach) and
 Node Interface Down, which would cut a kind node off for good, are listed as not run.
 Writes krkn-e2e-result.txt and exits 1 on any failure.
 """
@@ -19,7 +20,8 @@ import yaml
 from incident2chaos.generate import experiments, krkn_files, load_report
 from incident2chaos.recipes import Target
 
-TARGET = Target(namespace="shop", label="app=my-service", service="my-service", port=80, duration_seconds=20)
+TARGET = Target(namespace="shop", label="app=my-service", service="my-service", port=80, node="kind-worker",
+                duration_seconds=20)
 NOT_ON_KIND = {"node_scenarios", "zone_outages_scenarios"}
 
 
@@ -60,9 +62,11 @@ def main(report_path, checkout):
             run = subprocess.run([sys.executable, "run_kraken.py", "-c", str(config)], cwd=krkn,
                                  capture_output=True, text=True, timeout=900)
             (out / f"log-{scenario.filename}.txt").write_text(run.stdout + run.stderr, encoding="utf-8")
-            status = "ok" if run.returncode == 0 else "FAIL"
+            empty = "no targets found" in run.stdout + run.stderr
+            status = "ok" if run.returncode == 0 and not empty else "FAIL"
             results.append((item.fault, scenario.plugin, status,
-                            f"exit {run.returncode} after {time.time() - started:.0f} s"))
+                            f"exit {run.returncode} after {time.time() - started:.0f} s"
+                            + ("; Krkn found no target" if empty else "")))
             subprocess.run(["kubectl", "-n", "shop", "rollout", "status", "deploy/my-service", "--timeout=180s"])
     lines = [f"{f:<4} {p:<28} {s:<8} {d}" for f, p, s, d in results]
     ran = [r for r in results if r[2] in ("ok", "FAIL")]

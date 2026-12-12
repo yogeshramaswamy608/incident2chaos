@@ -93,7 +93,7 @@ def _hog(kind, name, target, **values):
         "image": HOG_IMAGE,
         "namespace": "default",
         **values,
-        "node-selector": "" if target.node else WORKER_NODES,
+        "node-selector": f"kubernetes.io/hostname={target.node}" if target.node else WORKER_NODES,
         "number-of-nodes": 1,
         "taints": [],
     }
