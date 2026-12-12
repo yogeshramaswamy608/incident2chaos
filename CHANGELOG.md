@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.4.0, Dec 11, 2026
 
-- The Krkn output (release 0.4.0):
+- The Krkn output:
   - `incident2chaos generate --tool krkn` writes Krkn scenario files, one per fault class, and `--out-dir` writes each to its own file with `krkn-config.yaml`, the entries for Krkn's `chaos_scenarios`. Each file carries the report's link, the fault class and the author's Krkn line for it as comments.
   - The files follow the author's own Krkn line for each of the 20 fault classes (`src/incident2chaos/data/krkn_mapping.json`): 10 direct, 8 approximation, 2 none (F4 and F13), checked against Krkn commit 4d67540. Codebook version 3, its mapping to Chaos Mesh and LitmusChaos, and every figure of the corpus are unchanged.
   - `incident2chaos coverage --tool krkn`: 183 of the 429 in-scope reports that state their primary fault, 42.7 percent (38.1 to 47.4), have a primary fault Krkn injects directly.

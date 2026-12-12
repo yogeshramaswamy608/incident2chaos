@@ -11,6 +11,9 @@ version: 0.4.0
 doi: 10.5281/zenodo.23973728
 identifiers:
   - type: doi
+    value: 10.5281/zenodo.25115296
+    description: "Release 0.4.0"
+  - type: doi
     value: 10.5281/zenodo.24983767
     description: "Release 0.3.0"
   - type: doi
