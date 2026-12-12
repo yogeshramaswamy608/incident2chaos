@@ -1,0 +1,152 @@
+{
+ "tool": "Krkn",
+ "krkn_repository": "https://github.com/krkn-chaos/krkn",
+ "krkn_commit": "4d675403f971744cf6ade119479d941ad98a53d0",
+ "krkn_commit_date": "2026-12-11",
+ "krkn_website_commit": "fc43f0fbcbec1c605864470949dfd10d9386110d",
+ "note": "Each line is the author's own, written after reading Krkn's scenarios and its documentation. His lines for F13 and F16 were revised on 2026-12-11 and checked that day against Krkn commit 4d67540. The scenario files incident2chaos writes follow the example files of that commit and of the website commit named here.",
+ "classes": [
+  {
+   "code": "F1",
+   "krkn": "A",
+   "label": "direct",
+   "scenario": "kill-pods",
+   "author_line": "F1 Process or pod crash (direct) – kill-pods terminates selected pods."
+  },
+  {
+   "code": "F2",
+   "krkn": "A",
+   "label": "direct",
+   "scenario": "node_stop_start_scenario",
+   "author_line": "F2 Node or virtual machine loss (direct) – node_stop_start_scenario stops the selected node, then starts it again."
+  },
+  {
+   "code": "F3",
+   "krkn": "P",
+   "label": "approximation",
+   "scenario": "Zone Outage",
+   "author_line": "F3 Whole-zone or data-center loss (approximation) – Zone Outage targets selected resources within a zone.",
+   "author_note": "No. Codebook v3 counts F3 only when an entire zone or data center is lost. On Amazon Web Services, Krkn changes the network access rules for the listed subnets in one virtual private cloud. On Google Cloud, it stops eligible cluster nodes in the selected zone. Other resources in that zone can keep serving traffic, so I’d rate Zone Outage as an approximation."
+  },
+  {
+   "code": "F4",
+   "krkn": "N",
+   "label": "none",
+   "scenario": "Power Outage",
+   "author_line": "F4 Region-wide or provider control-plane loss (none) – Power Outage reaches only one Kubernetes cluster."
+  },
+  {
+   "code": "F5",
+   "krkn": "A",
+   "label": "direct",
+   "scenario": "Node Network Chaos",
+   "author_line": "F5 Network latency (direct) – Node Network Chaos adds delay to traffic."
+  },
+  {
+   "code": "F6",
+   "krkn": "A",
+   "label": "direct",
+   "scenario": "Node Network Chaos",
+   "author_line": "F6 Packet loss, corruption or duplication (direct) – Node Network Chaos drops a configured percentage of packets."
+  },
+  {
+   "code": "F7",
+   "krkn": "A",
+   "label": "direct",
+   "scenario": "Node Interface Down",
+   "author_line": "F7 Network partition or link loss (direct) – Node Interface Down takes a selected interface offline."
+  },
+  {
+   "code": "F8",
+   "krkn": "P",
+   "label": "approximation",
+   "scenario": "Node Network Chaos",
+   "author_line": "F8 Network capacity saturation (approximation) – Node Network Chaos caps bandwidth. Traffic still has to reach the cap."
+  },
+  {
+   "code": "F9",
+   "krkn": "A",
+   "label": "direct",
+   "scenario": "DNS Outage",
+   "author_line": "F9 DNS resolution failure (direct) – DNS Outage blocks a selected pod’s outgoing queries on port 53."
+  },
+  {
+   "code": "F10",
+   "krkn": "A",
+   "label": "direct",
+   "scenario": "CPU Hog",
+   "author_line": "F10 Processor exhaustion (direct) – CPU Hog consumes processor time on selected nodes."
+  },
+  {
+   "code": "F11",
+   "krkn": "A",
+   "label": "direct",
+   "scenario": "Memory Hog",
+   "author_line": "F11 Memory exhaustion or leak (direct) – Memory Hog consumes memory on selected nodes, covering the exhaustion case."
+  },
+  {
+   "code": "F12",
+   "krkn": "A",
+   "label": "direct",
+   "scenario": "node_disk_detach_attach_scenario",
+   "author_line": "F12 Storage fault (direct) – node_disk_detach_attach_scenario takes eligible disks offline on supported bare-metal nodes.",
+   "condition": "Direct only on bare-metal nodes that Krkn supports."
+  },
+  {
+   "code": "F13",
+   "krkn": "N",
+   "label": "none",
+   "scenario": "Time Scenarios",
+   "author_line": "F13 Clock or time fault (none at commit 4d67540) – In pods, Time Scenarios uses date --date, which only displays the requested time. On nodes, it sends the clock-setting command to a helper pod it never creates."
+  },
+  {
+   "code": "F14",
+   "krkn": "A",
+   "label": "direct",
+   "scenario": "Service Hijacking",
+   "author_line": "F14 Service errors or exceptions (direct) – Service Hijacking can return a configured error such as HTTP 500."
+  },
+  {
+   "code": "F15",
+   "krkn": "P",
+   "label": "approximation",
+   "scenario": "Service Hijacking",
+   "author_line": "F15 Bad configuration spreads to running systems (approximation) – Service Hijacking can return bad configuration. Clients still have to apply it."
+  },
+  {
+   "code": "F16",
+   "krkn": "P",
+   "label": "approximation",
+   "scenario": "Aurora Disruption",
+   "author_line": "F16 Provider-owned dependency becomes unavailable (approximation) – Aurora Disruption blocks the selected pod’s connections to Aurora. The database can still serve other callers."
+  },
+  {
+   "code": "F17",
+   "krkn": "P",
+   "label": "approximation",
+   "scenario": "Service Hijacking",
+   "author_line": "F17 Credential, certificate or authentication failure (approximation) – Service Hijacking can return HTTP 401 while the caller’s credentials remain valid."
+  },
+  {
+   "code": "F18",
+   "krkn": "P",
+   "label": "approximation",
+   "scenario": "HTTP Load",
+   "author_line": "F18 Software resource limit reached (approximation) – HTTP Load raises demand. Whether a pool fills or a quota is reached depends on the service."
+  },
+  {
+   "code": "F19",
+   "krkn": "P",
+   "label": "approximation",
+   "scenario": "Service Hijacking",
+   "author_line": "F19 Data corruption or inconsistent state (approximation) – Service Hijacking can return an incorrect value on a successful read while the stored record stays intact."
+  },
+  {
+   "code": "F20",
+   "krkn": "P",
+   "label": "approximation",
+   "scenario": "HTTP Load",
+   "author_line": "F20 Overload or retry storm (approximation) – HTTP Load sets the request rate. Queue buildup and retries depend on the service and its clients."
+  }
+ ]
+}

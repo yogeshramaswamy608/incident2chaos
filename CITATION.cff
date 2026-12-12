@@ -7,7 +7,7 @@ authors:
     given-names: Yogesh
     affiliation: Independent Researcher
     orcid: "https://orcid.org/0009-0006-4261-5785"
-version: 0.3.0
+version: 0.4.0
 doi: 10.5281/zenodo.23973728
 identifiers:
   - type: doi
@@ -45,9 +45,10 @@ keywords:
   - postmortems
   - Chaos Mesh
   - LitmusChaos
+  - Krkn
 abstract: >-
   A command line tool that turns a post-incident report, coded under a published
   codebook of 13 trigger codes and 20 fault classes, into Chaos Mesh or LitmusChaos
-  experiments marked as direct injections, approximations or not injectable, with the
+  experiments or Krkn scenario files, marked as direct injections, approximations or not injectable, with the
   coded corpus of 437 public cloud post-incident reports and a coverage command that
   reruns the measurement of the study “Which Real Cloud Failures Can Chaos Tools Inject? A Mapping Study of 437 Public Post-Incident Reports and Two Fault Catalogs”.

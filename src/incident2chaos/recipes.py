@@ -30,6 +30,11 @@ class Target:
     config_path: str = "/etc/config"
     data_path: str = "/data"
     duration_seconds: int = 60
+    cloud: str = "aws"
+    service: str = ""
+    http_path: str = "/"
+    vpc_id: str = ""
+    subnets: tuple = ()
 
     def label_pair(self, which="target"):
         """Split 'key=value' into a one-entry dict."""
