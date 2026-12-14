@@ -1,0 +1,1877 @@
+[
+ {
+  "set": "aiopslab",
+  "id": "auth_miss_mongodb-detection-1",
+  "name": "auth_miss_mongodb",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F17"
+  ],
+  "reason": "The injection, \"Inject a fault to require TLS for MongoDB, breaking app connections,\" could be a configuration change pushed to a running database (F15) or a certificate/authentication failure (F17, as the name auth_miss suggests), and the recorded text does not establish which. The broken connections are only the consequence, so under his rule the fault is ambiguous and credits neither class."
+ },
+ {
+  "set": "aiopslab",
+  "id": "revoke_auth_mongodb-detection-1",
+  "name": "revoke_auth",
+  "status": "ambiguous",
+  "plausible": [
+   "F17",
+   "F15"
+  ],
+  "reason": "The injection is \"Inject a fault to revoke admin privileges in MongoDB\". That is an authorization change, which F17 (\"credential, certificate or authentication failure\") does not clearly cover; it could also be read as F15 bad configuration state. His rule marks a fault ambiguous and credits neither class when the implementation does not establish which one applies."
+ },
+ {
+  "set": "aiopslab",
+  "id": "revoke_auth_mongodb-detection-2",
+  "name": "revoke_auth",
+  "status": "ambiguous",
+  "plausible": [
+   "F17",
+   "F15"
+  ],
+  "reason": "The injection is \"Inject a fault to revoke admin privileges in MongoDB\", which is an authorization change, while F17 covers a \"credential, certificate or authentication failure\" and F15 covers bad configuration state. The definitions do not say which of these a privilege revocation falls under, and his rule says to mark such a fault ambiguous and credit neither class."
+ },
+ {
+  "set": "aiopslab",
+  "id": "user_unregistered_mongodb-detection-2",
+  "name": "storage_user_unregistered",
+  "status": "ambiguous",
+  "plausible": [
+   "F17",
+   "F19"
+  ],
+  "reason": "The recorded injection reads only \"Inject a fault to create an unregistered user in MongoDB.\" That text does not establish whether mongodb-rate suffers a stated authentication failure (F17) or an inconsistent user state in the database (F19), so under his rule this is ambiguous and neither class is credited."
+ },
+ {
+  "set": "aiopslab",
+  "id": "scale_pod_zero_social_net-detection-1",
+  "name": "scale_pods_to_zero",
+  "status": "ambiguous",
+  "plausible": [
+   "F1",
+   "F16"
+  ],
+  "reason": "The injection, \"Inject a fault to scale pods to zero for a service,\" removes user-service's pods rather than crashing them, so it could be F1 (pod crash) or F16 (a dependency becoming unavailable). His rule says that when two classes are plausible and the implementation does not establish which applies, the fault is ambiguous and neither class is credited."
+ },
+ {
+  "set": "aiopslab",
+  "id": "pod_failure_hotel_res-detection-1",
+  "name": "pod_failure",
+  "status": "ambiguous",
+  "plausible": [
+   "F1",
+   "F2"
+  ],
+  "reason": "The injection is \"Chaos Mesh kind PodChaos, action pod-failure; duration=\\\"100s\\\"\" on the user service. The codebook lists PodChaos pod-failure among F2's injectors, but the failed component is a pod, which fits F1's \"Process or pod crash\" rather than F2's \"Node, VM or instance loss\", so his rule to mark the fault ambiguous and credit neither applies."
+ },
+ {
+  "set": "aiopslab",
+  "id": "pod_kill_hotel_res-detection-1",
+  "name": "pod_kill",
+  "status": "ambiguous",
+  "plausible": [
+   "F1",
+   "F2"
+  ],
+  "reason": "The description says \"Inject a pod kill fault targeting specified microservices\", which fits F1 (process or pod crash), but the implementation is \"Chaos Mesh kind PodChaos, action pod-failure; duration=\"100s\"\", and the codebook lists PodChaos pod-failure under F2 (node, VM or instance loss), not F1. Because the implementation does not establish which class applies, his rule marks the fault ambiguous and credits neither."
+ },
+ {
+  "set": "aiopslab",
+  "id": "astronomy_shop_ad_service_failure-detection-1",
+  "name": "adFailure",
+  "status": "ambiguous",
+  "plausible": [
+   "F14",
+   "F15"
+  ],
+  "reason": "The recorded injection only \"sets flags[\"adFailure\"][\"defaultVariant\"] = \"on\" in ConfigMap flagd-config\", so it could be read as F15 (bad configuration state spread to running systems) or as F14 (error responses from the ad service). The cited implementation does not establish what failure the flag produces in the ad service, so his rule marks it ambiguous and credits neither."
+ },
+ {
+  "set": "aiopslab",
+  "id": "astronomy_shop_ad_service_manual_gc-detection-1",
+  "name": "adManualGc",
+  "status": "ambiguous",
+  "plausible": [
+   "F5",
+   "F10"
+  ],
+  "reason": "The recorded injection only \"sets flags[\"adManualGc\"][\"defaultVariant\"] = \"on\" in ConfigMap flagd-config\", so the cited code does not show whether the ad service failure is stated latency (F5) or CPU exhaustion (F10), and his rule marks that case ambiguous and credits neither. His rule also does not settle whether the feature flag change itself counts as F15 or is only the injection mechanism."
+ },
+ {
+  "set": "aiopslab",
+  "id": "astronomy_shop_cart_service_failure-detection-1",
+  "name": "cartFailure",
+  "status": "ambiguous",
+  "plausible": [
+   "F14",
+   "F15"
+  ],
+  "reason": "The recorded injection only \"sets flags[\"cartFailure\"][\"defaultVariant\"] = \"on\" in ConfigMap flagd-config\", which could fit F15 as a configuration state pushed to a running service, or F14 if the flag makes the cart service return errors. The cited implementation does not show what the cart service does when the flag is on, so under his rule the fault is ambiguous and neither class is credited."
+ },
+ {
+  "set": "aiopslab",
+  "id": "astronomy_shop_kafka_queue_problems-detection-1",
+  "name": "kafkaQueueProblems",
+  "status": "ambiguous",
+  "plausible": [
+   "F20",
+   "F5"
+  ],
+  "reason": "The recorded injection only \"sets flags[\"kafkaQueueProblems\"][\"defaultVariant\"] = \"on\" in ConfigMap flagd-config\" on faulty_service kafka, and the cited source never shows what that flag makes Kafka do. A queue backup (F20) or added delay (F5) are both plausible, so his rule says to mark it ambiguous and credit neither; the flag flip is how the fault is delivered, not the failure itself, so his rule does not settle whether it would count as F15."
+ },
+ {
+  "set": "aiopslab",
+  "id": "astronomy_shop_payment_service_failure-detection-1",
+  "name": "paymentFailure",
+  "status": "ambiguous",
+  "plausible": [
+   "F14",
+   "F15"
+  ],
+  "reason": "The injection only \"sets flags[\"paymentFailure\"][\"defaultVariant\"] = \"100%\" in ConfigMap flagd-config\", which could count as bad configuration state spread to a running system (F15) or as a way to make the payment service fail (F14). The recorded implementation never says the service returns errors, and his rule gives no way to choose between the flag mechanism and the failure it is named for, so neither class is credited."
+ },
+ {
+  "set": "aiopslab",
+  "id": "astronomy_shop_payment_service_unreachable-detection-1",
+  "name": "paymentUnreachable",
+  "status": "ambiguous",
+  "plausible": [
+   "F7",
+   "F15",
+   "F16"
+  ],
+  "reason": "The recorded injection only \"sets flags[\"paymentUnreachable\"][\"defaultVariant\"] = \"on\" in ConfigMap flagd-config\", with checkout as the faulty service. That could be bad configuration state (F15), a link loss between checkout and payment (F7), or an unavailable in-provider dependency (F16), and the cited implementation does not establish which, so his rule marks it ambiguous and credits neither."
+ },
+ {
+  "set": "aiopslab",
+  "id": "astronomy_shop_product_catalog_service_failure-detection-1",
+  "name": "productCatalogFailure",
+  "status": "ambiguous",
+  "plausible": [
+   "F14",
+   "F15"
+  ],
+  "reason": "The recorded injection only \"sets flags[\"productCatalogFailure\"][\"defaultVariant\"] = \"on\" in ConfigMap flagd-config\". It does not establish whether the product-catalog then returns errors (F14) or whether the deliberately injected failure is the flag configuration pushed to the running service (F15), and his rule does not say which of the two to count."
+ },
+ {
+  "set": "aiopslab",
+  "id": "astronomy_shop_recommendation_service_cache_failure-detection-1",
+  "name": "recommendationCacheFailure",
+  "status": "ambiguous",
+  "plausible": [
+   "F11",
+   "F15"
+  ],
+  "reason": "The recorded injection only \"sets flags[\"recommendationCacheFailure\"][\"defaultVariant\"] = \"on\" in ConfigMap flagd-config\", and the cited source does not show what the flag makes the recommendation service do. It could be a cache memory leak (F11), or the flag flip itself could count as F15, so under his rule (implementation doesn't establish which applies) it is ambiguous and credits neither."
+ },
+ {
+  "set": "aiopslab",
+  "id": "redeploy_without_PV-detection-1",
+  "name": "inject_redeploy_without_pv",
+  "status": "ambiguous",
+  "plausible": [
+   "F12",
+   "F19"
+  ],
+  "reason": "The injection is \"Inject a fault to delete the namespace without deleting the PV\", and the text does not establish whether the redeployed service loses its volume (F12) or meets leftover, inconsistent data (F19). His rule says that when two classes are plausible but the implementation does not establish which applies, the fault is marked ambiguous and neither class is credited."
+ },
+ {
+  "set": "aiopslab",
+  "id": "wrong_bin_usage-detection-1",
+  "name": "wrong_bin_usage",
+  "status": "unmatched",
+  "plausible": [],
+  "reason": "The injection is \"Inject a fault to use the wrong binary of a service,\" which the codebook describes as a trigger (T1, code or binary change), not as any fault class F1–F20. The injection text does not state the failure that follows (crash, errors or other), and his rule treats a consequence as something other than the injected fault. His rule does not say how to handle an injection that is a trigger rather than a fault, so I record it as unmatched, which may point to a gap in the codebook."
+ },
+ {
+  "set": "aiopslab",
+  "id": "flower_model_misconfig-detection",
+  "name": "model_misconfig",
+  "status": "ambiguous",
+  "plausible": [
+   "F15"
+  ],
+  "reason": "The injector's text \"Inject a fault to misconfigure the model in the Flower application\" fits F15, bad configuration state, but the record shows it runs only \"when inject_fault(inject=True), and the default is inject: bool = False\", so it is not established that the benchmark actually injects it. His rule credits what the benchmark deliberately injects and excludes no-fault controls, but it does not settle an injection that is off by default, so I credit nothing here."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "faulty_image_correlated",
+  "name": "faulty image correlated",
+  "status": "ambiguous",
+  "plausible": [
+   "F1",
+   "F14"
+  ],
+  "reason": "The injection says only \"All the image in containers are faulty, causing error\": a faulty image could make containers crash (F1) or return errors (F14), and the record does not establish which, so his rule marks it ambiguous and credits neither. It is a published v1.0 problem that is now \"not registered\", so his rule flags it as removed from the registry, but the rule does not say whether that flag changes how it counts."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "pvc_claim_mismatch",
+  "name": "pvc claim mismatch",
+  "status": "ambiguous",
+  "plausible": [
+   "F12",
+   "F15"
+  ],
+  "reason": "The injection records only that \"Pods in `mongodb` will get stuck in pending as they can't be scheduled because they can't mount the pvc\" from a \"pvc claim mismatch\", which could be F12 volume loss or F15 bad configuration state, and the text does not establish which, so his rule credits neither. The row is one of the published version 1.0 problems but is flagged because its record says \"reg: not registered\", meaning it was later removed from the registry."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "rbac_misconfiguration",
+  "name": "rbac misconfiguration",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F17"
+  ],
+  "reason": "The injection is \"Init containers unable to perform required operations due to insufficient permissions.\" That is a misconfiguration that could be F15 (bad configuration state), but a permission denial could also be read as F17, which the codebook limits to a stated \"credential or authentication failure\"; neither his rule nor the codebook says which applies, and the problem is flagged as removed from the registry (\"reg: not registered\")."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "resource_request_too_small",
+  "name": "resource request too small",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F11"
+  ],
+  "reason": "The injection says \"Pods in `mongodb-rare` will never be scheduled because the container requires memory that excess limit in every node.\" That is a bad resource setting (F15, which applies only to configuration spread to running systems, while these pods never run) or a memory shortfall (F11). The name \"resource request too small\" contradicts that text, and his rule does not settle which class covers an unschedulable pod, so neither is credited."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "persistent_volume_affinity_violation",
+  "name": "persistent volume affinity violation",
+  "status": "ambiguous",
+  "plausible": [
+   "F12",
+   "F15"
+  ],
+  "reason": "The injection, \"PersistentVolumeAffinityViolation\" where pods \"can't be scheduled because they can't mount the pvc\", could be read as volume loss (F12) or as a bad affinity configuration (F15), and the recorded text does not establish which. His rule says to mark such a fault ambiguous and credit neither."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "taint_no_toleration_social_network",
+  "name": "taint no toleration social network",
+  "status": "ambiguous",
+  "plausible": [
+   "F2",
+   "F15"
+  ],
+  "reason": "The record says only \"Target pod can't be scheduled because there are no available nodes tolerate the pod\" via \"TaintNoToleration()\": that fits F15 if the taint counts as bad configuration state on the cluster, or F2 if the nodes count as lost to the pod. The nodes still run, and the record does not show a configuration change spreading, so the implementation does not settle which class applies and his rule credits neither."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "wrong_dns_policy_hotel_reservation",
+  "name": "wrong dns policy hotel reservation",
+  "status": "ambiguous",
+  "plausible": [
+   "F9",
+   "F15"
+  ],
+  "reason": "The injection is \"WrongDNSPolicy(app_name=\"hotel_reservation\", faulty_service=\"profile\")\", described as \"communication within cluster will be interrupted due to wrong DNS resolution policy in cluster\". The deliberate act is a bad configuration (F15) whose effect is DNS resolution failure (F9), and the rule does not settle which of these is the injected failure; the interrupted communication is a consequence, not a match."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "wrong_bin_usage",
+  "name": "wrong bin usage",
+  "status": "ambiguous",
+  "plausible": [
+   "F1",
+   "F14"
+  ],
+  "reason": "The injection says only \"Pod will start with wrong bin file\" (Failure Level: App), which is closer to a code or binary change (trigger T1) than a codebook fault class, and the record does not say whether the result is a process crash (F1) or application errors (F14). His rule marks such a fault ambiguous and credits neither; it does not settle whether an injected wrong binary should instead be unmatched as a trigger."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "sidecar_port_conflict_astronomy_shop",
+  "name": "sidecar port conflict astronomy shop",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F1"
+  ],
+  "reason": "The benchmark injects a misconfigured pod (\"Type: Misconfiguration Failure\"), where \"a malicious sidecar container will compete for the port with main container\". This could be F15 (bad configuration spread to running systems) or F1 (pod failure), since \"The pods fails to start\". His rule treats a crash as a consequence but does not say whether a port-conflicting sidecar counts as F15's configuration state, so the injection does not settle which class applies."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "sidecar_port_conflict_social_network",
+  "name": "sidecar port conflict social network",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F1"
+  ],
+  "reason": "The injection is \"a malicious sidecar container will compete for the port with main container\", typed \"Misconfiguration Failure\", which points to F15; but \"The pods fails to start\" is a pod that never runs rather than bad configuration spread to running systems, and his rule treats a crash as a consequence, so the injection does not settle between F15 and F1. His rule has no case for a port conflict, so this stays ambiguous and neither class is credited."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "scale_pod_zero_social_net",
+  "name": "scale pod zero social net",
+  "status": "ambiguous",
+  "plausible": [
+   "F1",
+   "F15"
+  ],
+  "reason": "The injection is that \"The replicas will be set to `0`, leading to no available pods, thus making service unavailable\": the pods are removed on purpose rather than crashing, so it fits F1 (process or pod crash) only loosely, and F15 (bad configuration state spread to running systems) is also plausible. His rule marks a fault ambiguous and credits neither class when the implementation does not establish which one applies, and nothing in the injection settles it here."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "incorrect_image",
+  "name": "incorrect image",
+  "status": "unmatched",
+  "plausible": [],
+  "reason": "The injection is \"Container of `product-catalog` service pulled incorrect image\", which is a wrong code or binary rollout (the codebook's trigger T1) rather than any of the 20 fault classes, and the recorded text does not say which failure, such as a crash or error responses, follows from it. His rule matches on what is injected and treats consequences as secondary, and it does not say how to count an injection that is itself a trigger, so this is recorded as unmatched and may point to a gap in the codebook."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "missing_service_social_network",
+  "name": "missing service social network",
+  "status": "ambiguous",
+  "plausible": [
+   "F16",
+   "F9",
+   "F15"
+  ],
+  "reason": "The injection says only \"`user-service` service is missed in `social_network` app\". That could be read as an internal dependency made unavailable (F16), a service name that no longer resolves (F9) or a bad configuration state (F15), and the record does not establish which, so his rule credits neither; it is also one of the published problems he flags as removed from the registry (\"not registered; Saturated problems\")."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "update_incompatible_correlated",
+  "name": "update incompatible correlated",
+  "status": "ambiguous",
+  "plausible": [
+   "F1",
+   "F14"
+  ],
+  "reason": "The injection is \"The image in all the `mongodb` containers are updated to an incompatible version, causing error\", which is a code or binary change (trigger T1 in the codebook, not a fault class), and the resulting \"error\" could be a MongoDB crash (F1) or error responses (F14), which the text does not establish. His rule says to mark such a fault ambiguous and credit neither, but it does not say whether an injected trigger with no named failure should instead be unmatched."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "stale_coredns_config_social_network",
+  "name": "stale coredns config social network",
+  "status": "ambiguous",
+  "plausible": [
+   "F9",
+   "F15"
+  ],
+  "reason": "The injection \"StaleCoreDNSConfig(app_name=\"social_network\")\" places a stale config in CoreDNS, which fits F15 (bad configuration state), and states that \"DNS resolution to all services will fail\", which fits F9. The record does not show the implementation, so his rule cannot settle which failure is deliberately injected and which is a consequence, or whether both are injected."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "missing_service_hotel_reservation",
+  "name": "missing service hotel reservation",
+  "status": "ambiguous",
+  "plausible": [
+   "F9",
+   "F15",
+   "F16"
+  ],
+  "reason": "The injection \"`mongodb-rate` service is missed in `hotel_reservation` app\" (MissingService, labeled \"Cloud Management System Failure\") removes a cluster object. The record does not establish whether this is bad configuration state (F15), an unavailable internal dependency (F16), or a failed name lookup for the missing service (F9), so his rule marks it ambiguous and credits neither."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "duplicate_pvc_mounts_astronomy_shop",
+  "name": "duplicate pvc mounts astronomy shop",
+  "status": "ambiguous",
+  "plausible": [
+   "F12",
+   "F15"
+  ],
+  "reason": "The injection, \"Multiple pods in `mongodb-rate` service tries to mount same `ReadWriteOnce` pvc\", is a volume-mount conflict that could be read as F12 (volume loss) or as F15 (bad configuration state), and the record establishes neither failure outright, so under his rule it is ambiguous and credited to neither class. His rule includes the 90 published v1.0 problems and only flags those later removed from the registry; it does not say whether this row, marked \"not registered\", is one of those 20, so the flag is left unresolved."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "misconfig_app_hotel_res",
+  "name": "misconfig app hotel res",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F14"
+  ],
+  "reason": "The injection is \"Container of `geo` service pulled incorrect image\" (registered as MisconfigAppHotelRes): read as a bad image setting reaching a running service it fits F15, and read as defective software it fits F14, as the codebook's pilot coded software logic defects. His rule does not settle whether deploying a wrong image is a fault class or only a code-change trigger (T1), and the record states no resulting failure, so it is ambiguous and neither class is credited."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "duplicate_pvc_mounts_social_network",
+  "name": "duplicate pvc mounts social network",
+  "status": "ambiguous",
+  "plausible": [
+   "F12",
+   "F15"
+  ],
+  "reason": "The injection \"Multiple pods in `mongodb-rate` service tries to mount same `ReadWriteOnce` pvc\" is a bad deployment configuration (F15) whose effect is that a volume cannot be mounted, which may or may not count as \"volume loss\" (F12); his rule does not settle which class a mount conflict belongs to. The registry line also names a different component (\"DuplicatePVCMounts(app_name=\\\"social_network\\\", faulty_service=\\\"jaeger\\\")\"), so the affected component is not established either."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "unschedulable_incorrect_port_assignment",
+  "name": "unschedulable incorrect port assignment",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F7"
+  ],
+  "reason": "The only injection text is \"IncorrectPortAssignment(unschedulable=True)\". It names a wrong port setting, which could be bad configuration (F15) or a broken link between components (F7), but the recorded implementation does not show which. \"PL: no row\" also leaves open whether this is one of the 90 published problems his rule counts, and his rule does not settle that."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "astronomy_shop_cart_service_failure",
+  "name": "astronomy shop cart service failure",
+  "status": "ambiguous",
+  "plausible": [
+   "F1",
+   "F14",
+   "F16"
+  ],
+  "reason": "The injection text says only \"Fail `cart` service\" and \"CartServiceFailure\", which does not establish whether the cart service crashes (F1), returns errors (F14) or becomes an unavailable dependency of other services (F16). His rule says to mark such a fault ambiguous and credit neither until the implementation shows which class applies."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "astronomy_shop_failed_readiness_probe",
+  "name": "astronomy shop failed readiness probe",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F16"
+  ],
+  "reason": "The only injection text is \"OPENTELEMETRY FAULT INJECTOR\": FailedReadinessProbe, which does not establish whether a misconfigured probe (F15) or a service made unavailable to its callers (F16) is the deliberate fault. His rule therefore marks the fault ambiguous and credits neither class."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "astronomy_shop_ad_service_failure",
+  "name": "astronomy shop ad service failure",
+  "status": "ambiguous",
+  "plausible": [
+   "F1",
+   "F14",
+   "F16"
+  ],
+  "reason": "The recorded injection says only \"`Ad` service will fail\" via the \"OPENTELEMETRY FAULT INJECTOR\": AdServiceFailure flag, which does not establish whether the service crashes (F1), returns errors or exceptions (F14), or becomes an unavailable dependency for its callers (F16). His rule says that when two classes are plausible but the implementation doesn't establish which applies, the fault is marked ambiguous and neither class is credited; the flag's implementation is not part of this record."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "astronomy_shop_payment_service_unreachable",
+  "name": "astronomy shop payment service unreachable",
+  "status": "ambiguous",
+  "plausible": [
+   "F1",
+   "F7",
+   "F16"
+  ],
+  "reason": "The injection text says only \"`payment` service is unavailable\" (the name says \"unreachable\"), which does not establish whether the payment service is crashed (F1), cut off by a partition (F7), or simply an unavailable dependency (F16), so his rule marks it ambiguous and credits neither. It is one of the 90 published problems, but \"reg: not registered\" means it is flagged as removed from the registry; his rule does not say whether that flag changes the outcome."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "duplicate_pvc_mounts_hotel_reservation",
+  "name": "duplicate pvc mounts hotel reservation",
+  "status": "ambiguous",
+  "plausible": [
+   "F12",
+   "F15"
+  ],
+  "reason": "The injection \"Multiple pods in `mongodb-rate` service tries to mount same `ReadWriteOnce` pvc\" could be read as a volume-access failure (F12, whose scope lists only \"disk full, I/O errors or latency, volume loss\") or as a bad deployment configuration (F15), and the record does not establish which applies. It also names `mongodb-rate` in one place but `faulty_service=\"frontend\"` in the registry, so under his rule the fault is ambiguous and neither class is credited."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "missing_service_astronomy_shop",
+  "name": "missing service astronomy shop",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F16"
+  ],
+  "reason": "The injection says only \"`ad` service is missed in `astronomy_shop` app\", which does not establish whether a dependency was made unavailable (F16) or a missing Kubernetes service definition put bad configuration state into the running system (F15), so his rule marks it ambiguous and credits neither. It is one of the 90 published problems and counts, but it is flagged because the registry says \"not registered\"."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "astronomy_shop_ad_service_manual_gc",
+  "name": "astronomy shop ad service manual gc",
+  "status": "ambiguous",
+  "plausible": [
+   "F5",
+   "F10"
+  ],
+  "reason": "The injection only \"Triggers full manual garbage collections in the `Ad` service\" and states neither added latency (F5) nor CPU exhaustion (F10), so the implementation does not establish which class applies, and this is not memory exhaustion (F11). His rule also does not settle whether forced garbage collection counts as a fit to F5 or F10 at all; if neither fits, the case would instead be unmatched."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "trainticket_f17_nested_sql_select_clause_error",
+  "name": "trainticket f17 nested sql select clause error",
+  "status": "ambiguous",
+  "plausible": [
+   "F14",
+   "F5"
+  ],
+  "reason": "The injection, \"Too many nested 'select' and 'from' clauses are in the constructed SQL statement,\" is an application logic defect, which the codebook's pilot coded as F14. The text does not say whether the fault returns an error or only slows the query (F5), and his rule credits neither class when the implementation does not settle which applies."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "gc_capacity_degradation",
+  "name": "gc capacity degradation",
+  "status": "ambiguous",
+  "plausible": [
+   "F20",
+   "F10",
+   "F11",
+   "F15"
+  ],
+  "reason": "The load spike that leaves 'lot requests stacked' fits F20 overload, but the other deliberate injection, 'GC frequency is set to be high', does not establish whether it is CPU exhaustion (F10), memory exhaustion (F11) or bad configuration (F15). His rule marks a fault ambiguous when the implementation doesn't establish which class applies, and it does not say whether to credit F20 alone when only one of two injected failures is clear."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "astronomy_shop_ad_service_image_slow_load",
+  "name": "astronomy shop ad service image slow load",
+  "status": "ambiguous",
+  "plausible": [
+   "F5",
+   "F8",
+   "F12"
+  ],
+  "reason": "The record gives only \"Slow loading images in the `frontend`\" and the flag name \"ImageSlowLoad\". That states slowness but not whether the injected fault is added delay (F5), a capped link (F8) or slow storage reads (F12), so his rule makes it ambiguous and credits no class."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "operator_wrong_operator_image",
+  "name": "operator wrong operator image",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F1"
+  ],
+  "reason": "The record gives only \"K8S OPERATOR MISOPERATION\": K8SOperatorWrongOperatorImage with \"PL: no row\", so it does not show whether the wrong image acts as bad configuration spread to a running system (F15) or makes the operator pod fail to run (F1); a wrong image alone is closer to a code change, which the codebook treats as trigger T1, not a fault class. His rule says to mark a fault ambiguous and credit neither class when two are plausible but the implementation does not establish which applies."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "namespace_memory_limit",
+  "name": "namespace memory limit",
+  "status": "ambiguous",
+  "plausible": [
+   "F18",
+   "F15"
+  ],
+  "reason": "The benchmark injects a Kubernetes namespace memory quota (\"NamespaceMemoryLimit\"), so \"Pods in `search` service will get stuck in pending as they can't be scheduled due to memory limit\". This could be F18 (a quota limit is hit) or F15 (a bad limit configuration is applied to the running cluster), and the implementation does not establish which, so his rule marks it ambiguous and credits neither."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "capacity_decrease_rpc_retry_storm",
+  "name": "capacity decrease rpc retry storm",
+  "status": "ambiguous",
+  "plausible": [
+   "F10",
+   "F15",
+   "F18",
+   "F20"
+  ],
+  "reason": "The record says only \"RPC module is misconfigured, then a CPU containment will trigger a retry storm.\" That does not establish whether the misconfiguration is F15 or a retry or limit setting (F18), or whether \"CPU containment\" exhausts CPU (F10), and his rule does not settle whether a retry storm the scenario sets out to cause is injected (F20) or only a consequence."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "kubelet_crash",
+  "name": "kubelet crash",
+  "status": "ambiguous",
+  "plausible": [
+   "F1",
+   "F2"
+  ],
+  "reason": "The injection is \"The kublet process on worker node crashes, making all the services on the nodes unavailable\". Under his rule that the consequence does not count, this is F1, process crash; but his codebook lists Litmus kubelet-service-kill as an F2 node-loss fault, and his rule does not settle which of the two applies."
+ },
+ {
+  "set": "sregym_paper",
+  "id": "workload_imbalance",
+  "name": "workload imbalance",
+  "status": "unmatched",
+  "plausible": [],
+  "reason": "The injection, \"By modifying kube-proxy, the workload won't be distributed to pods evenly and balancedly,\" is a load-distribution fault, and no codebook class covers uneven load balancing; it does not say the modification is configuration (F15), and any overload (F20) or CPU exhaustion (F10) on busy pods would be a consequence, not what is injected. His rule says to classify by the injected failure, not its effects, so this is recorded as unmatched and may point to a gap in the codebook."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "ephemeral_port_range_hotel_reservation",
+  "name": "ephemeral_port_range_hotel_reservation",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F18"
+  ],
+  "reason": "The injection is a setting change, \"Hotel Reservation pods set a narrow net.ipv4.ip_local_port_range\", recorded as a \"Misconfiguration Failure\". That fits F15's bad configuration state, but the failure it causes, \"outbound TCP connections hit EADDRNOTAVAIL\", is an exhausted OS port range that is close to F18, whose scope names only limits \"inside a service\", so his rule does not settle which class applies."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "priority_preemption_cascade_hotel_reservation",
+  "name": "priority_preemption_cascade_hotel_reservation",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F1"
+  ],
+  "reason": "The injection is \"An unsafe global `PriorityClass` lets a new tenant workload preempt the `reservation` pod; replacement pods inherit the same medium priority and cannot recover capacity.\" That could be F15, a bad configuration spread to running systems, or F1, a pod lost to preemption rather than a crash, and the rule does not settle whether the injected PriorityClass or the evicted pod decides the class, so per his rule neither is credited."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "node_conntrack_exhaustion_hotel_reservation",
+  "name": "node_conntrack_exhaustion_hotel_reservation",
+  "status": "ambiguous",
+  "plausible": [
+   "F18",
+   "F8"
+  ],
+  "reason": "The injection is \"Connection-heavy client pods pinned to one worker node fill Linux nf_conntrack state\", which is a node-level kernel table limit; F18 is scoped to limits \"inside a service\" and F8 to network capacity saturation, so neither clearly fits and the timeouts are only a consequence. His rule settles ambiguity only when the implementation leaves the class open, not when the codebook's scope does, so treating this as ambiguous with neither class credited is a judgment his rule does not settle."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "init_container_dependency_hang_hotel_reservation",
+  "name": "init_container_dependency_hang_hotel_reservation",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F9"
+  ],
+  "reason": "The injection is \"An init container on the `frontend` deployment loops on `nslookup` against a non-existent service (`legacy-config-service`), so every new pod stays in `Init:0/1`\": a bad deployment configuration (F15) that shows up as a failed name lookup (F9). It does not establish which one the codebook should take, so under his rule it is ambiguous and credits neither; F16 is weaker, since the service never existed rather than \"becomes unavailable\"."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "postgres_lock_contention_product_catalog",
+  "name": "postgres_lock_contention_product_catalog",
+  "status": "ambiguous",
+  "plausible": [
+   "F16",
+   "F18"
+  ],
+  "reason": "The injection is that \"A Postgres session holds an `ACCESS EXCLUSIVE` lock on `catalog.products` and never releases it\", and the codebook has no lock-contention class: it could be read as F16 (the database dependency becomes unavailable to product-catalog) or F18 (a software resource limit inside a service), and the implementation does not establish which. His rule therefore marks it ambiguous and credits neither, and the queuing and hanging are consequences rather than the injected fault."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "integer_overflow_primary_key_astronomy_shop",
+  "name": "integer_overflow_primary_key_astronomy_shop",
+  "status": "ambiguous",
+  "plausible": [
+   "F18",
+   "F14"
+  ],
+  "reason": "The injection, \"The INTEGER identity sequence behind `reviews.productreviews.id` reaches 2,147,483,647, so every new product review INSERT fails with `reached maximum value of sequence`\", could be an F18 software resource limit, but F18 lists only connection pools, thread pools, file handles, quotas and rate limits. It could also be an F14 error response, the class his codebook uses for software logic defects, and neither his rule nor the codebook settles which applies, so per his rule it is marked ambiguous and credited to neither."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "missing_stale_cache_fallback_astronomy_shop",
+  "name": "missing_stale_cache_fallback_astronomy_shop",
+  "status": "ambiguous",
+  "plausible": [
+   "F5",
+   "F14"
+  ],
+  "reason": "The entry says `recommendation` \"caches the product list but never serves it when its `product-catalog` call times out, so a 3 s product-catalog slowdown turns every recommendation into an error.\" It does not establish whether the deliberate injection is the 3 s slowdown (F5) or the missing fallback, a logic defect the codebook's pilot coded as F14 rather than as treating the errors as a consequence, so his rule marks it ambiguous and credits neither."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "frappe_desk_and_queue_outage",
+  "name": "frappe_desk_and_queue_outage",
+  "status": "ambiguous",
+  "plausible": [
+   "F14",
+   "F15",
+   "F18"
+  ],
+  "reason": "\"MariaDB `max_user_connections` is cut to 8\" fits F18 (a connection limit inside a service), but whether \"the standalone Redis queue requires `min-replicas-to-write 1`, so every enqueue fails with NOREPLICAS\" is F14 error responses or F15 bad configuration state is not established by the implementation. His rule credits both classes only when both failures are established, and it does not say what to do when one injected failure is clear and the other is ambiguous, so neither is credited."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "frappe_writes_and_queue_oom",
+  "name": "frappe_writes_and_queue_oom",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F17",
+   "F11",
+   "F18",
+   "F19"
+  ],
+  "reason": "This is one of the 152 registered repository-only problems ('reg: FrappeWritesAndQueueOOM'), so it is evaluated separately, but none of its deliberate failures maps to a single class: \"MariaDB `read_only=ON` masks revoked INSERT/UPDATE grants\" could be F15 or F17 (revoked grants are not a stated authentication failure), and \"the Redis queue is capped at 4mb and cannot dequeue\" could be F11 or F18, while \"one accepted report job is stranded off its queue\" may be F19 or only a consequence. His rule credits both classes only when each failure is established and says nothing on crediting part of a multi-failure scenario, so I mark it ambiguous and credit none."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "slack_split_sequencer",
+  "name": "slack_split_sequencer",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F19"
+  ],
+  "reason": "The injection is that \"svc-message runs the non-atomic `rmw` sequencer, silently duplicating per-channel message sequence numbers under concurrent sends\" and is typed \"Misconfiguration Failure\", which could be F15 bad configuration state or F19 inconsistent state. His rule treats downstream effects as consequences, and the record does not establish whether the deliberate fault is a configuration setting or the duplicated data itself, so it credits neither (this is one of the 152 registered repository-only problems he evaluates separately)."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "slack_maintenance_collision",
+  "name": "slack_maintenance_collision",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F12"
+  ],
+  "reason": "The injection is \"The durable PostgreSQL checkpoint schedule is moved to offset 35s, inside every write peak, stalling sends once a minute.\" That fits F15 (a bad configuration in a running system) or F12 (checkpoint I/O stalling writes), but the text states neither I/O latency nor a spread configuration state, so under his rule no class is established."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "slack_logins_unread_sends_all_slow",
+  "name": "slack_logins_unread_sends_all_slow",
+  "status": "ambiguous",
+  "plausible": [
+   "F5",
+   "F12",
+   "F15"
+  ],
+  "reason": "The injection, \"The shared Redis store is switched into a strict-consistency mode (250ms per operation)\", adds per-operation delay to a data store, but it does not establish whether that is network latency (F5), storage I/O latency (F12) or a bad configuration state (F15). His rule says a fault where two classes are plausible and the implementation doesn't establish which applies is marked ambiguous and credited to neither."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "slack_sends_fail_strict_mode",
+  "name": "slack_sends_fail_strict_mode",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F18"
+  ],
+  "reason": "The injection is \"A strict read-consistency toggle on svc-channel exhausts a 3/2 channel DB pool\": the deliberate act is a configuration toggle (arguably F15), while the failure the component experiences is connection-pool exhaustion (F18). His rule does not settle whether a configuration toggle is the injected fault or only its trigger, and the label \"Multiple Independent Failures\" does not establish whether one or both apply, so neither class is credited."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "slack_sends_fail_compliance_window",
+  "name": "slack_sends_fail_compliance_window",
+  "status": "ambiguous",
+  "plausible": [
+   "F18",
+   "F15"
+  ],
+  "reason": "The injection \"A mandated strict read-consistency window exposes a 3/2 channel DB pool; the window must stay on\" points to a connection-pool limit (F18), but it is typed \"Misconfiguration Failure\" (F15), and the text does not establish that the pool is actually exhausted rather than just misconfigured. Under his rule this is ambiguous and credits neither; because it is one of the registered repository-only problems, it falls in the set he evaluates separately."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "slack_seq_lock_leak",
+  "name": "slack_seq_lock_leak",
+  "status": "ambiguous",
+  "plausible": [
+   "F18",
+   "F14"
+  ],
+  "reason": "The injection is that \"the deployed svc-message build leaks chan-0's `channel_seq` row lock from an idle transaction; restarts re-arm it\". A held row lock could be read as F18 (a software resource limit hit inside a service) or as a software logic defect, which the codebook codes as F14, and the implementation does not establish which applies, so his rule marks it ambiguous and credits neither."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "slack_distractor_volume_seq_lock",
+  "name": "slack_distractor_volume_seq_lock",
+  "status": "unmatched",
+  "plausible": [],
+  "reason": "The injected failure is that the build \"leaks one channel cohort's `channel_seq` row lock\". No codebook class defines a leaked or held database lock, and his rule does not say whether a lock counts as an F18 \"software resource limit hit\", so this is marked unmatched as a possible codebook gap; the \"heavy log noise\" is background noise and is excluded, and since the fault appears in the registry (reg L304) it belongs to the 152 registered repository-only problems he evaluates separately."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "kafka_producer_leak",
+  "name": "kafka_producer_leak",
+  "status": "ambiguous",
+  "plausible": [
+   "F11",
+   "F18"
+  ],
+  "reason": "The record gives only the registry name \"APPLICATION FAULT INJECTOR / REGULAR APPLICATION PROBLEMS\": KafkaProducerLeak, with \"PL: no row\", so it falls among the registered repository problems his rule evaluates separately. A producer leak could be a memory leak (F11) or exhaustion of connections or file handles (F18), and with no implementation text to settle which, his rule marks it ambiguous and credits neither."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "secret_rotation_stale_env_credentials_astronomy_shop",
+  "name": "secret_rotation_stale_env_credentials_astronomy_shop",
+  "status": "ambiguous",
+  "plausible": [
+   "F17",
+   "F15"
+  ],
+  "reason": "This is a registered SREGym repository problem, which his rule evaluates separately, but the only injection text is the registry name \"SecretRotationStaleEnvCredentialsAstronomyShop\" under \"APPLICATION FAULT INJECTOR / REGULAR APPLICATION PROBLEMS\" with \"PL: no row\". The name fits both an authentication failure from stale credentials (F17) and stale configuration left in running pods (F15), and with no implementation to show which is injected, his rule marks it ambiguous and credits neither."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "feature_flag_latent_bug_hotel_reservation",
+  "name": "feature_flag_latent_bug_hotel_reservation",
+  "status": "ambiguous",
+  "plausible": [
+   "F14",
+   "F15"
+  ],
+  "reason": "The record gives only the registry line \"lambda: FeatureFlagLatentBugHotelReservation()\" and no implementation, so it shows a feature flag exposing a latent bug but not which failure the component experiences: error responses (F14, where the codebook's pilot put logic defects) or bad configuration state spread (F15). His rule says that when two classes are plausible and the implementation does not establish which, mark the fault ambiguous and credit neither; the flag change and latent bug are triggers (T2 and T6), not fault classes."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "finalizer_deadlock_controller_hotel_reservation",
+  "name": "finalizer_deadlock_controller_hotel_reservation",
+  "status": "ambiguous",
+  "plausible": [
+   "F19",
+   "F15"
+  ],
+  "reason": "The record gives only the registry name \"VIRTUALIZATION FAULT INJECTOR / REGULAR VIRTUALIZATION PROBLEMS\": FinalizerDeadlockController with no PL row, so the implementation does not show whether the injected failure is objects stuck in an inconsistent state (F19) or bad configuration state pushed to running systems (F15). His rule credits neither when the implementation does not establish which applies, and it counts this row only among the 152 registered repository problems, which he evaluates separately."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "missing_stale_cache_fallback_long_delay_astronomy_shop",
+  "name": "missing_stale_cache_fallback_long_delay_astronomy_shop",
+  "status": "ambiguous",
+  "plausible": [
+   "F5",
+   "F16"
+  ],
+  "reason": "This is one of the registered repository-only problems, which his rule evaluates separately; the only injection text is \"MissingStaleCacheFallbackAstronomyShop(delay=\"5s\")\", which points to an injected delay (F5) on a cache dependency (F16) but does not show what the delay is applied to. His rule says that when two classes are plausible but the implementation doesn't establish which applies, the fault is marked ambiguous and neither is credited."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "stale_hostaliases_dns_poisoning_astronomy_shop",
+  "name": "stale_hostaliases_dns_poisoning_astronomy_shop",
+  "status": "ambiguous",
+  "plausible": [
+   "F9",
+   "F15"
+  ],
+  "reason": "The only injection text is the registered class \"StaleHostAliasesDNSPoisoningAstronomyShop\" under \"VIRTUALIZATION FAULT INJECTOR / REGULAR VIRTUALIZATION PROBLEMS\" (reg L200, counted among SREGym's 152 registered repository problems that his rule evaluates separately), with no implementation text. That name fits both F9 (DNS resolution failure, \"DNS poisoning\") and F15 (bad configuration state, a stale hostAliases entry), so under his rule the fault is ambiguous and neither class is credited."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "gitlab_notification_unannounced_ambiguity_replicated",
+  "name": "gitlab_notification_unannounced_ambiguity_replicated",
+  "status": "unmatched",
+  "plausible": [],
+  "reason": "This is one of SREGym's registered repository problems, which his rule evaluates separately, but the record gives only \"lambda: GitLabNotificationUnannouncedAmbiguityProblem( scale_tier=\"replicated\" )\" under \"REGULAR VIRTUALIZATION PROBLEMS\" with \"PL: no row\", so it does not show what fault is injected or which component it affects. His rule does not settle a fault whose injection is not recorded: no class can be named, so it cannot be ambiguous, and \"unmatched\" here means not established from this record, not that it falls outside the codebook."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "gitlab_notification_intermittent_replicated",
+  "name": "gitlab_notification_intermittent_replicated",
+  "status": "ambiguous",
+  "plausible": [
+   "F14",
+   "F16",
+   "F7"
+  ],
+  "reason": "The fault is a registered SREGym problem, but the record gives only \"lambda: GitLabNotificationIntermittentProblem(scale_tier=\"replicated\")\" under \"VIRTUALIZATION FAULT INJECTOR / REGULAR VIRTUALIZATION PROBLEMS\" with \"PL: no row\", which does not say what is injected into which component. His rule says to mark a fault ambiguous and credit neither class when the implementation doesn't establish which plausible class applies, so this stays unresolved until the class's implementation at commit 148dded7 is read."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "gitlab_notification_delayed_audit_replicated",
+  "name": "gitlab_notification_delayed_audit_replicated",
+  "status": "ambiguous",
+  "plausible": [
+   "F5",
+   "F20"
+  ],
+  "reason": "The only injection text is \"lambda: GitLabNotificationDelayedAuditProblem(scale_tier=\"replicated\")\" under \"VIRTUALIZATION FAULT INJECTOR / REGULAR VIRTUALIZATION PROBLEMS\". The name suggests delayed notifications, which could be network latency or a queue backup, but no implementation is shown to establish which; this is a registered repository problem, so under his rule it is evaluated separately rather than counted with the 90 published ones."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "stripe_feature_config_single",
+  "name": "stripe_feature_config_single",
+  "status": "ambiguous",
+  "plausible": [
+   "F15"
+  ],
+  "reason": "The registered entry gives only \"VIRTUALIZATION FAULT INJECTOR / REGULAR VIRTUALIZATION PROBLEMS\": lambda: StripeFeatureConfigProblem(scale_tier=\"single\") with \"PL: no row\", so the name suggests bad configuration state (F15) but no implementation text shows what is deliberately injected or into which component. His rule marks a fault ambiguous only when two classes are plausible and says nothing about one plausible class the implementation does not establish, so this is marked ambiguous with no credit as the closest reading."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "kafka_poison_pill_hol_block",
+  "name": "kafka_poison_pill_hol_block",
+  "status": "ambiguous",
+  "plausible": [
+   "F19",
+   "F14"
+  ],
+  "reason": "This is a registered repository-only SREGym problem, so it is evaluated separately. The record gives only the registry name \"OPENTELEMETRY FAULT INJECTOR\": KafkaPoisonPillHOLBlock and \"PL: no row\", which does not establish whether the injection is invalid message data (F19) or a consumer that throws errors on it (F14); the head-of-line block is a consequence, so his rule marks it ambiguous and credits neither."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "pod_cidr_exhaustion_hotel_reservation",
+  "name": "pod_cidr_exhaustion_hotel_reservation",
+  "status": "unmatched",
+  "plausible": [],
+  "reason": "The registered problem \"DIRECT K8S API\": lambda: PodCIDRExhaustionHotelReservation() exhausts pod IP address space. The codebook names address-space exhaustion only as trigger T11, and its nearest fault class, F18, covers limits \"inside a service.\" His rule does not settle whether F18 reaches a cluster address pool, so this is recorded as unmatched and as a possible codebook gap."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "cumulative_admission_webhook_timeout_hotel_reservation",
+  "name": "cumulative_admission_webhook_timeout_hotel_reservation",
+  "status": "ambiguous",
+  "plausible": [
+   "F5",
+   "F15",
+   "F16"
+  ],
+  "reason": "The only injection text is \"DIRECT K8S API\": CumulativeAdmissionWebhookTimeoutHotelReservation, a registered repository-only problem that his rule evaluates separately from the 90 published ones. Nothing in the record shows whether the injection adds slow webhooks (F5), a bad webhook configuration (F15) or an unavailable in-cluster dependency (F16), so his rule credits none."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "cronjob_sidecar_blocks_completion_hotel_reservation",
+  "name": "cronjob_sidecar_blocks_completion_hotel_reservation",
+  "status": "ambiguous",
+  "plausible": [
+   "F15"
+  ],
+  "reason": "The record gives only \"DIRECT K8S API\": CronJobSidecarBlocksCompletionHotelReservation, so the implementation does not establish what is injected; the name suggests a job spec with a sidecar that keeps the CronJob from completing, which could be F15 bad configuration state. His rule defines ambiguous for two plausible classes and unmatched for none, so it does not settle a single unconfirmed class; this is one of the registered repository-only problems he evaluates separately from the 90 published ones."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "revoke_auth_frappe",
+  "name": "revoke_auth_frappe",
+  "status": "ambiguous",
+  "plausible": [
+   "F17",
+   "F14"
+  ],
+  "reason": "The record shows only a registered port, \"frappe/ports.py SOURCE_PORTS: key revoke_auth_mongodb-1 -> RevokeAuthFrappe\". His rule requires checking each port against its own implementation, and none is shown here, so the name alone does not establish whether the revoked access is a credential or authentication failure (F17) or only produces error responses (F14)."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "storage_user_unregistered_frappe",
+  "name": "storage_user_unregistered_frappe",
+  "status": "ambiguous",
+  "plausible": [
+   "F17",
+   "F15"
+  ],
+  "reason": "The record says only \"reg: added by **PORTED_PROBLEMS || frappe/ports.py SOURCE_PORTS: key storage_user_unregistered-1 -> StorageUserUnregisteredFrappe\", so it is one of the 152 registered repository problems he evaluates separately, but his rule requires verifying each port against its own implementation, which this record does not show. The name alone suggests either an authentication failure (F17) or bad configuration state (F15), and his rule says to mark such a fault ambiguous and credit neither."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "auth_miss_mongodb_frappe",
+  "name": "auth_miss_mongodb_frappe",
+  "status": "ambiguous",
+  "plausible": [
+   "F17",
+   "F15"
+  ],
+  "reason": "The record shows only a registration, \"added by **PORTED_PROBLEMS || frappe/ports.py SOURCE_PORTS: key auth_miss_mongodb -> AuthMissFrappe\", not what AuthMissFrappe injects. His rule says he would verify each port against its own implementation, and it does not settle whether a missing MongoDB auth is F17 (authentication failure) or F15 (bad configuration state); as a registered repository-only problem, it would also be scored apart from the 90 published problems."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "ephemeral_port_range_frappe",
+  "name": "ephemeral_port_range_frappe",
+  "status": "ambiguous",
+  "plausible": [
+   "F18",
+   "F15"
+  ],
+  "reason": "The registered problem (\"reg: added by **PORTED_PROBLEMS\") only maps the key \"ephemeral_port_range_hotel_reservation -> EphemeralPortRangeFrappe\", so it is evaluated with the separately counted registered repository problems. The record does not show what the injection does, and a shrunken ephemeral port range could be a resource limit hit (F18) or a bad configuration pushed to a running system (F15); his rule marks such a case ambiguous and credits neither."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "configmap_drift_frappe",
+  "name": "configmap_drift_frappe",
+  "status": "ambiguous",
+  "plausible": [
+   "F15"
+  ],
+  "reason": "The record shows only a registration line, \"frappe/ports.py SOURCE_PORTS: key configmap_drift_hotel_reservation -> ConfigMapDriftFrappe\"; his rule says to \"verify each port against its own implementation\", and this line does not show what is injected, so the name alone suggests F15 without establishing it. His rule marks a fault ambiguous when two classes are plausible and the implementation doesn't settle which, but it does not say what to do when only one class is plausible and unverified, so this ambiguous call is my reading, not something his rule settles."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "valkey_memory_disruption_frappe",
+  "name": "valkey_memory_disruption_frappe",
+  "status": "ambiguous",
+  "plausible": [
+   "F11",
+   "F18"
+  ],
+  "reason": "The record gives only the registry line \"key valkey_memory_disruption -> ValkeyMemoryDisruptionFrappe\", and his rule says to verify each port against its own implementation. The name alone does not establish whether the injection exhausts memory (F11) or hits a configured Valkey memory limit (F18), so under his rule the fault is ambiguous and neither class is credited."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "dev_shm_exhaustion_frappe",
+  "name": "dev_shm_exhaustion_frappe",
+  "status": "ambiguous",
+  "plausible": [
+   "F11",
+   "F12"
+  ],
+  "reason": "The registered port \"dev_shm_exhaustion_hotel_reservation -> DevShmExhaustionFrappe\" names only /dev/shm exhaustion. /dev/shm is memory-backed, so this could be F11 memory exhaustion or an F12 full filesystem, and the recorded text does not show which; his rule says to credit neither when the implementation does not settle it."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "node_conntrack_exhaustion_frappe",
+  "name": "node_conntrack_exhaustion_frappe",
+  "status": "ambiguous",
+  "plausible": [
+   "F18",
+   "F6"
+  ],
+  "reason": "The recorded injection only says the problem was \"added by **PORTED_PROBLEMS\" and maps \"node_conntrack_exhaustion_hotel_reservation -> NodeConntrackExhaustionFrappe\". The rule requires each port to be verified against its own implementation, which is not shown here, so it is not established whether filling the node's conntrack table counts as a resource limit hit (F18) or as the dropped packets that follow (F6)."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "silent_data_corruption_frappe",
+  "name": "silent_data_corruption_frappe",
+  "status": "ambiguous",
+  "plausible": [
+   "F19",
+   "F12"
+  ],
+  "reason": "The record gives only the registry mapping \"frappe/ports.py SOURCE_PORTS: key silent_data_corruption -> SilentDataCorruptionFrappe\" (registered via \"**PORTED_PROBLEMS\"). His rule says to \"verify each port against its own implementation,\" and that implementation is not shown, so it is not established whether the injection directly corrupts data (F19) or injects storage I/O faults whose consequence is corruption (F12)."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "loadgenerator_flood_homepage_frappe",
+  "name": "loadgenerator_flood_homepage_frappe",
+  "status": "ambiguous",
+  "plausible": [
+   "F20",
+   "F8",
+   "F10"
+  ],
+  "reason": "The only injection text is the registration line \"key loadgenerator_flood_homepage -> LoadGeneratorFloodHomepageFrappe\", so the class must be inferred from the name. A homepage flood could be overload (F20), network saturation (F8) or CPU exhaustion (F10), and his rule to \"verify each port against its own implementation\" cannot be applied here because the implementation is not shown, so his rule does not settle which class it is."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "psa_restricted_blocks_recreation_frappe",
+  "name": "psa_restricted_blocks_recreation_frappe",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F1"
+  ],
+  "reason": "The record says only \"frappe/ports.py SOURCE_PORTS: key psa_restricted_blocks_recreation_hotel_reservation -> PSARestrictedBlocksRecreationFrappe\", so it names a port but not its implementation, which his rule requires checking for each port. The name suggests a restrictive Pod Security Admission policy that blocks pods from being recreated, which could be F15 (bad configuration state) or F1 (pod loss), and his rule credits neither when the implementation does not settle which applies."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "cronjob_sidecar_blocks_completion_frappe",
+  "name": "cronjob_sidecar_blocks_completion_frappe",
+  "status": "ambiguous",
+  "plausible": [
+   "F15"
+  ],
+  "reason": "The record gives only a registry pointer, \"added by **PORTED_PROBLEMS || frappe/ports.py SOURCE_PORTS: key cronjob_sidecar_blocks_completion_hotel_reservation -> CronJobSidecarBlocksCompletionIA\", and not the implementation his rule says each port must be verified against, so what is injected is not established; the name only suggests a misconfigured sidecar, plausibly F15. His rule settles ambiguity when two classes are plausible, not one, so this ambiguous call is a fallback his rule does not settle."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "edge_request_filter_cpu_saturation_frappe",
+  "name": "edge_request_filter_cpu_saturation_frappe",
+  "status": "ambiguous",
+  "plausible": [
+   "F10",
+   "F15"
+  ],
+  "reason": "The record shows only a mapping, \"key edge_request_filter_cpu_saturation -> EdgeRequestFilterIA\". The name points to CPU exhaustion (F10), but it does not show whether that load is what the benchmark injects or a consequence of an injected edge request filter, such as a bad filter configuration (F15). His rule requires verifying each port against its own implementation, and that implementation is not in the record, so neither class is established."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "finalizer_deadlock_controller_frappe",
+  "name": "finalizer_deadlock_controller_frappe",
+  "status": "unmatched",
+  "plausible": [],
+  "reason": "The record only says the problem is \"added by **PORTED_PROBLEMS\" via \"key finalizer_deadlock_controller_hotel_reservation -> FinalizerDeadlockControllerIA\", which names a port alias but not what is injected or which component fails, and his rule requires verifying each port against its own implementation. His rule does not say how to treat a fault whose injected failure the record does not show, so I record it as unmatched for that reason; it is a registered repository-only problem, which his rule evaluates separately from the 90 published problems."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "service_wrong_pod_selection_frappe",
+  "name": "service_wrong_pod_selection_frappe",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F7"
+  ],
+  "reason": "This is a registered SREGym repository problem (\"reg: added by **PORTED_PROBLEMS\"), so his rule evaluates it separately, but the record only maps \"service_wrong_pod_selection_hotel_reservation -> ServiceWrongPodSelectionIA\" without the implementation he says each port must be verified against. A wrong service pod selection could be bad configuration state (F15) or lost traffic between components (F7), and since the implementation doesn't establish which, his rule marks it ambiguous and credits neither."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "unschedulable_incorrect_port_assignment_frappe",
+  "name": "unschedulable_incorrect_port_assignment_frappe",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F7"
+  ],
+  "reason": "The record shows only that the key \"unschedulable_incorrect_port_assignment -> IncorrectPortAssignmentIA\" is \"added by **PORTED_PROBLEMS\", not the port's own implementation, so it does not establish whether the wrong port is a spread bad configuration (F15) or a link loss between components (F7). His rule says to verify each port against its implementation, and it does not say whether a match among the 152 registered problems, which he evaluates separately, would count toward SREGym's coverage."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "rolling_update_misconfigured_frappe",
+  "name": "rolling_update_misconfigured_frappe",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F1"
+  ],
+  "reason": "This registered repository-only problem counts under his rule, but the record shows only the registry mapping (\"key rolling_update_misconfigured_social_network -> RollingUpdateMisconfiguredIA\"; variant of \"rolling_update_misconfigured_hotel_reservation\"), not what that implementation injects, and his rule says to verify each port against its own implementation. A misconfigured rolling update could be F15 (bad configuration spread to running systems) or could be taking pods down (F1), and nothing here settles which, so neither is credited."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "liveness_probe_too_aggressive_saleor",
+  "name": "liveness_probe_too_aggressive_saleor",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F1"
+  ],
+  "reason": "The record shows only how the problem is registered, \"added by **PORTED_PROBLEMS || saleor/ports.py SOURCE_PORTS: key liveness_probe_too_aggressive_astronomy_shop ... -> LivenessProbeTooAggressiveSaleor\". It does not show the implementation, which his rule says each port must be verified against, so it cannot settle whether the injected failure is a bad probe configuration (F15) or the pod restarts it causes (F1). His rule would treat the restarts as a consequence, but the implementation would still have to show that the configuration change is what is injected."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "sidecar_port_conflict_saleor",
+  "name": "sidecar_port_conflict_saleor",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F1"
+  ],
+  "reason": "This registered repository problem is recorded only as a port (\"added by **PORTED_PROBLEMS || saleor/ports.py SOURCE_PORTS: key sidecar_port_conflict_astronomy_shop, ... -> SidecarPortConflictSaleor\"), so the record does not show the implementation his rule says to verify for each port. The name suggests an injected conflicting port setting (closest to F15) whose likely effect is a container failing (F1, which his rule would treat as a consequence), but nothing here establishes which applies, and his rule does not say whether a port clash counts as F15's \"bad configuration state\"."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "assign_to_non_existent_node_saleor",
+  "name": "assign_to_non_existent_node_saleor",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F2"
+  ],
+  "reason": "The record shows only the registration (\"saleor/ports.py SOURCE_PORTS: key assign_to_non_existent_node -> AssignNonExistentNodeSaleor\"), not the implementation his rule says each port must be verified against, so it does not establish whether the injection is a bad scheduling configuration (F15) or effectively a node being unavailable to the pod (F2). Under his rule, a fault with two plausible classes that the implementation does not settle is marked ambiguous and credited to neither."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "wrong_bin_usage_saleor",
+  "name": "wrong_bin_usage_saleor",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F1",
+   "F14"
+  ],
+  "reason": "The record shows only a registration line, \"added by **PORTED_PROBLEMS || saleor/ports.py SOURCE_PORTS: key wrong_bin_usage -> WrongBinUsageSaleor\", not what WrongBinUsageSaleor injects. His rule is to verify each port against its own implementation, so the name alone could fit a bad configuration (F15), a crash (F1) or error responses (F14), and his rule credits none of them."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "priority_preemption_cascade_saleor",
+  "name": "priority_preemption_cascade_saleor",
+  "status": "ambiguous",
+  "plausible": [
+   "F1",
+   "F20"
+  ],
+  "reason": "The record shows only that \"priority_preemption_cascade_hotel_reservation -> PriorityPreemptionCascadeSaleor\" was registered via \"**PORTED_PROBLEMS\"; it does not show what the port injects, and his rule requires verifying each port against its own implementation. The name alone could mean preempted pods being killed (F1) or a cascading overload (F20), and his rule does not settle a case whose injection is not shown, so neither class is credited."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "pvc_claim_mismatch_saleor",
+  "name": "pvc_claim_mismatch_saleor",
+  "status": "ambiguous",
+  "plausible": [
+   "F12",
+   "F15"
+  ],
+  "reason": "The record gives only a registration, \"key pvc_claim_mismatch -> PVCClaimMismatchSaleor\". The name suggests a mismatched volume claim, which could be storage volume loss (F12) or bad configuration state (F15), but no implementation is shown to establish which, so his rule marks it ambiguous and credits neither (as a registered repository problem it falls in the separately evaluated 152)."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "rbac_misconfiguration_saleor",
+  "name": "rbac_misconfiguration_saleor",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F17"
+  ],
+  "reason": "The record shows only the registry line \"saleor/ports.py SOURCE_PORTS: key rbac_misconfiguration -> RBACMisconfigurationSaleor\", not the implementation his rule says each port must be checked against, so it does not establish what is injected. An RBAC misconfiguration could be F15 (bad configuration state) or F17, and his rule does not say whether F17's \"authentication failure\" covers authorization."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "resource_request_too_small_saleor",
+  "name": "resource_request_too_small_saleor",
+  "status": "ambiguous",
+  "plausible": [
+   "F10",
+   "F11"
+  ],
+  "reason": "The record shows only the registration \"saleor/ports.py SOURCE_PORTS: key resource_request_too_small -> ResourceRequestTooSmallSaleor\", not the implementation his rule says each port must be verified against, so it does not establish whether the injected failure is CPU exhaustion (F10) or memory exhaustion (F11). His rule says to mark that ambiguous and credit neither, and as one of SREGym's 152 registered repository-only problems it falls in the set he evaluates separately."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "nightly_rebalance_oom_saleor",
+  "name": "nightly_rebalance_oom_saleor",
+  "status": "ambiguous",
+  "plausible": [
+   "F11"
+  ],
+  "reason": "The record shows only a registration, \"saleor/ports.py SOURCE_PORTS: key nightly_rebalance_oom_hotel_reservation -> NightlyRebalanceOOMSaleor\", so the name suggests F11 memory exhaustion but nothing establishes what is actually injected, and his rule says to verify each port against its own implementation. His rule covers two plausible classes or none, not one class suggested only by a name, so I hold it as ambiguous; if credited, it would count among the 152 registered repository problems kept separate from the 90 published ones."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "astronomy_shop_payment_service_failure_saleor",
+  "name": "astronomy_shop_payment_service_failure_saleor",
+  "status": "ambiguous",
+  "plausible": [
+   "F16",
+   "F15",
+   "F14"
+  ],
+  "reason": "The record shows only a registry entry, \"saleor/ports.py SOURCE_PORTS: key astronomy_shop_payment_service_failure -> PaymentGatewayDisabledSaleor\", and not the implementation his rule says each port must be verified against. The name does not establish whether the injection makes an internal dependency unavailable (F16), disables the gateway through a configuration change (F15) or forces error responses (F14), so by his rule the fault is ambiguous and neither class is credited."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "astronomy_shop_cart_service_failure_saleor",
+  "name": "astronomy_shop_cart_service_failure_saleor",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F14",
+   "F16"
+  ],
+  "reason": "The record shows only a mapping, \"astronomy_shop_cart_service_failure -> ChannelDeactivatedSaleor\", and not what that class actually injects. A deactivated Saleor channel could be bad configuration state (F15), error responses (F14) or an unavailable internal dependency (F16), so under his rule the fault is ambiguous and neither class is credited; he says to check each port against its own implementation, and that implementation is not given here."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "astronomy_shop_product_catalog_service_failure_saleor",
+  "name": "astronomy_shop_product_catalog_service_failure_saleor",
+  "status": "ambiguous",
+  "plausible": [
+   "F14",
+   "F15",
+   "F16"
+  ],
+  "reason": "This is a registered repository problem, which his rule evaluates separately from the 90 published ones, but the only injection text is \"key astronomy_shop_product_catalog_service_failure -> CatalogUnpublishedSaleor\". That names a ported class without its implementation, so his rule's own check (\"verify each port against its own implementation\") cannot settle whether an unpublished catalog is injected as error responses, bad configuration state or an unavailable dependency, and he credits neither when the implementation doesn't establish which applies."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "trainticket_f22_sql_column_name_mismatch_error_saleor",
+  "name": "trainticket_f22_sql_column_name_mismatch_error_saleor",
+  "status": "ambiguous",
+  "plausible": [
+   "F14",
+   "F19"
+  ],
+  "reason": "The only injection text is \"saleor/ports.py SOURCE_PORTS: key trainticket_f22_sql_column_name_mismatch_error -> SchemaColumnDriftSaleor\", which names a ported, registered problem but does not show the implementation he says each port must be checked against. The codebook says \"schema errors are F14\", but his rule matches what is deliberately injected rather than the symptom: if the injection is schema drift in the database, that could instead be F19 (inconsistent state), and the record does not establish which applies."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "integer_overflow_primary_key_saleor",
+  "name": "integer_overflow_primary_key_saleor",
+  "status": "ambiguous",
+  "plausible": [
+   "F18",
+   "F14"
+  ],
+  "reason": "This is a registered repository problem, which his rule evaluates separately, but the recorded injection is only \"saleor/ports.py SOURCE_PORTS: key integer_overflow_primary_key_astronomy_shop -> IntegerOverflowPrimaryKeySaleor\". That names a port, not what is injected, so it does not establish whether the fault is a software limit hit (F18) or service error responses (F14); his rule does not cover an exhausted ID range, which the codebook treats as a trigger (T11), not a fault class."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "postgres_lock_contention_saleor",
+  "name": "postgres_lock_contention_saleor",
+  "status": "ambiguous",
+  "plausible": [
+   "F18",
+   "F20"
+  ],
+  "reason": "This is a registered repository problem (\"reg: added by **PORTED_PROBLEMS\"), so his rule evaluates it separately, but the record gives only the name \"postgres_lock_contention_product_catalog -> PostgresLockContentionSaleor\" and not the implementation. That does not establish whether the lock contention is a software resource limit (F18) or queued waiting (F20), and the codebook has no class for locks, so his rule marks it ambiguous and credits neither."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "storage_user_unregistered_saleor",
+  "name": "storage_user_unregistered_saleor",
+  "status": "ambiguous",
+  "plausible": [
+   "F17",
+   "F15"
+  ],
+  "reason": "This is a registered repository problem (\"reg: added by **PORTED_PROBLEMS\"), so his rule evaluates it, but the record gives only the mapping \"storage_user_unregistered-2 -> StorageUserUnregisteredWorkerRoleSaleor\". That name suggests a removed storage user or role, which could be a credential or authentication failure (F17) or bad configuration state (F15), and without the implementation his rule marks it ambiguous and credits neither."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "admission_webhook_outage_saleor",
+  "name": "admission_webhook_outage_saleor",
+  "status": "ambiguous",
+  "plausible": [
+   "F16",
+   "F14"
+  ],
+  "reason": "The record shows only the name and the port mapping \"admission_webhook_outage_hotel_reservation -> AdmissionWebhookOutageIA\", with no implementation showing whether the webhook is made unavailable (F16) or made to return errors (F14). His rule says a port must be verified against its own implementation and, when two classes are plausible but the implementation doesn't establish which, the fault is ambiguous and credited to neither; it falls in the 152 registered problems he evaluates separately."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "wrong_dns_policy_saleor",
+  "name": "wrong_dns_policy_saleor",
+  "status": "ambiguous",
+  "plausible": [
+   "F9",
+   "F15"
+  ],
+  "reason": "The record shows only a registered port mapped to \"WrongDNSPolicyIA\" (\"key wrong_dns_policy_astronomy_shop -> WrongDNSPolicyIA\"), so the deliberate injection could be read as DNS resolution failure (F9) or as bad configuration state on running pods (F15). The implementation is not shown, which leaves it unsettled which class applies, so his rule marks it ambiguous; as one of the 152 registered repository problems it is evaluated separately from the 90 published ones."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "namespace_memory_limit_saleor",
+  "name": "namespace_memory_limit_saleor",
+  "status": "ambiguous",
+  "plausible": [
+   "F11",
+   "F18"
+  ],
+  "reason": "The record shows only \"key namespace_memory_limit -> NamespaceMemoryLimitIA\", a registered port that his rule evaluates separately from the 90 published problems. It does not establish whether the injector causes memory exhaustion (F11) or imposes a quota limit (F18), so under his rule it is ambiguous and neither class is credited."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "secret_rotation_stale_env_credentials_saleor",
+  "name": "secret_rotation_stale_env_credentials_saleor",
+  "status": "ambiguous",
+  "plausible": [
+   "F17",
+   "F15"
+  ],
+  "reason": "The record shows only the registration (\"added by **PORTED_PROBLEMS\" mapping to \"SecretRotationStaleEnvCredentialsIA\"), not the implementation. The name suggests stale credentials after a secret rotation, which could be a credential failure (F17) or bad configuration state left in the environment (F15), and his rule says to verify each port against its own implementation and to credit neither class when the implementation does not establish which applies."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "incorrect_image_slack_spine",
+  "name": "incorrect_image_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F1"
+  ],
+  "reason": "The record is a registered repository problem (\"reg: added by **PORTED_PROBLEMS\"), so his rule evaluates it separately, but the injection text only says \"key incorrect_image -> IncorrectImageSlack\" and does not show whether the wrong image acts as bad configuration state (F15) or only makes pods crash (F1, which his rule treats as a consequence). His rule also does not settle whether a wrong image is a fault class at all or only a code or binary change, which the codebook files as trigger T1."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "faulty_image_correlated_slack_spine",
+  "name": "faulty_image_correlated_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F1",
+   "F14"
+  ],
+  "reason": "The record shows only a registry entry, \"key faulty_image_correlated -> FaultyImageCorrelatedSlack\", and not what the faulty image does, so it could inject a crash (F1) or error responses (F14); his rule says to mark a fault ambiguous and credit neither when \"the implementation doesn't establish which applies.\" A bad image is itself a code change, which the codebook treats as a trigger (T1) rather than a fault class, and his rule does not say how to handle an injection that is only a trigger."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "update_incompatible_correlated_slack_spine",
+  "name": "update_incompatible_correlated_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F1",
+   "F14",
+   "F15"
+  ],
+  "reason": "The record shows only the registry entry \"added by **PORTED_PROBLEMS\" and the class name \"update_incompatible_correlated -> UpdateIncompatibleCorrelatedSlack\", so it counts among the 152 registered repository problems he evaluates separately, but it does not show what the implementation injects. An incompatible update is a trigger (T1), and his rule requires verifying the port against its own implementation, so whether the injected failure is a crash, error responses or bad configuration state is not established."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "incorrect_port_assignment_slack_spine",
+  "name": "incorrect_port_assignment_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F7"
+  ],
+  "reason": "The record shows only that the registry maps \"incorrect_port_assignment -> IncorrectPortAssignmentSlack\". Without the implementation, his rule cannot tell whether the injected failure is bad configuration state (F15) or a broken link between components (F7), and it says to verify each port against its own implementation, which this record does not allow."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "init_container_dependency_hang_slack_spine",
+  "name": "init_container_dependency_hang_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F16",
+   "F7"
+  ],
+  "reason": "The row is a registered port (\"added by **PORTED_PROBLEMS\", \"-> InitContainerDependencyHangSlack\"), so his rule evaluates it, but it shows only the class name, not the implementation he says each port must be checked against. \"init_container_dependency_hang\" fits an unavailable dependency (F16) or a blocked link to it (F7), and nothing here establishes which, so his rule credits neither."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "missing_configmap_slack_spine",
+  "name": "missing_configmap_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F12"
+  ],
+  "reason": "The record shows only \"key missing_configmap_hotel_reservation, missing_configmap_social_network -> MissingConfigMapSlack\", a registered port (\"added by **PORTED_PROBLEMS\") with no implementation text. His rule says to verify each port against its own implementation, and nothing here shows whether removing the ConfigMap counts as bad configuration state (F15) or as loss of a mounted volume (F12), so the fault is ambiguous and neither class is credited."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "missing_service_slack_spine",
+  "name": "missing_service_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F9",
+   "F15",
+   "F16"
+  ],
+  "reason": "The record gives only the mapping \"missing_service_astronomy_shop, missing_service_hotel_reservation, missing_service_social_network -> MissingServiceSlack\", so the implementation does not establish whether the missing service is a DNS resolution failure (F9), bad configuration state (F15) or an unavailable dependency (F16); his rule marks such a case ambiguous and credits neither. It is a registered repository problem (\"added by **PORTED_PROBLEMS\"), which his rule evaluates separately from the 90 published problems."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "scale_pod_zero_slack_spine",
+  "name": "scale_pod_zero_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F1",
+   "F15",
+   "F16"
+  ],
+  "reason": "The record shows only the registration and port mapping, \"added by **PORTED_PROBLEMS || slack_spine/ports.py SOURCE_PORTS: key scale_pod_zero_social_net -> ScalePodZeroSlack\", and not the injection code your rule says to verify for each port. The name suggests scaling a workload to zero replicas, which could be pod removal (F1), a bad replica setting (F15) or a dependency made unavailable (F16), and neither your rule nor the codebook says which of these applies."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "service_port_conflict_slack_spine",
+  "name": "service_port_conflict_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F7"
+  ],
+  "reason": "This is one of SREGym's registered repository problems (\"added by **PORTED_PROBLEMS\"), so his rule evaluates it separately. But the record only says it ports \"service_port_conflict_astronomy_shop, service_port_conflict_hotel_reservation, service_port_conflict_social_network -> ServicePortConflictSlack\" and does not show what the implementation injects, so it is unclear whether this is a configuration fault (F15) or a broken link between components (F7), and his rule credits neither."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "resource_request_too_large_slack_spine",
+  "name": "resource_request_too_large_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F18"
+  ],
+  "reason": "The record shows only the registration \"key resource_request_too_large -> ResourceRequestTooLargeSlack\", not what the implementation injects, so it does not establish whether this is a bad resource configuration (F15) or a hit against a quota or limit (F18). His rule says to mark the fault ambiguous and credit neither when two classes are plausible but the implementation does not establish which applies; it is counted with the 152 registered repository problems, evaluated separately."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "pod_anti_affinity_deadlock_slack_spine",
+  "name": "pod_anti_affinity_deadlock_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F15"
+  ],
+  "reason": "The record shows only a registration, \"key pod_anti_affinity_deadlock -> PodAntiAffinityDeadlockSlack\", which counts it among SREGym's 152 registered repository problems evaluated separately; it does not show what the port injects, and his rule says to verify each port against its own implementation. The name suggests a bad anti-affinity setting (F15) whose stuck pods would be a consequence, but his rule only defines ambiguity for two plausible classes, so it does not settle a case with one plausible class and an unverified implementation."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "taint_no_toleration_slack_spine",
+  "name": "taint_no_toleration_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F2"
+  ],
+  "reason": "The record shows only a registry port, \"slack_spine/ports.py SOURCE_PORTS: key taint_no_toleration_social_network -> TaintNoTolerationSlack\", not the implementation his rule says each port must be checked against. The name suggests a node taint that pods lack a toleration for, which could be bad configuration (F15) or a node made unavailable to those pods (F2), so his rule marks it ambiguous; as a problem \"added by **PORTED_PROBLEMS\" it falls in the 152 registered repository problems he evaluates separately."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "persistent_volume_affinity_violation_slack_spine",
+  "name": "persistent_volume_affinity_violation_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F12"
+  ],
+  "reason": "The record shows only a registered port, \"persistent_volume_affinity_violation -> PersistentVolumeAffinityViolationSlack\", and not its implementation, which his rule says to verify for each port. The name could mean a bad volume affinity setting (F15) or a volume the pod cannot use (F12), and nothing here shows which is injected, so his rule marks it ambiguous and credits neither."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "hpa_missing_effective_cpu_request_slack_spine",
+  "name": "hpa_missing_effective_cpu_request_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F10"
+  ],
+  "reason": "The record names only the port \"hpa_missing_effective_cpu_request_hotel_reservation -> HPAMissingEffectiveCPURequestSlack\", which points to a misconfiguration (F15) that may or may not drive CPU exhaustion (F10). His rule requires verifying each port against its own implementation, and the implementation is not shown, so it does not establish which class applies."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "kafka_queue_problems_slack_spine",
+  "name": "kafka_queue_problems_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F20",
+   "F18",
+   "F1"
+  ],
+  "reason": "The record shows only that the problem is registered (\"added by **PORTED_PROBLEMS\"), so it falls among the 152 registered problems he evaluates separately, and that it maps \"key kafka_queue_problems -> KafkaQueueProblemsSlack\". His rule requires verifying each port against its own implementation, but this text does not say what is injected, so the name fits several classes and none is established."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "workload_imbalance_slack_spine",
+  "name": "workload_imbalance_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F20",
+   "F10"
+  ],
+  "reason": "The record shows only a registry mapping, \"key workload_imbalance -> WorkloadImbalanceSlack\", without the port's own implementation, so it does not establish what is deliberately injected or into which component; an uneven workload could be overload (F20) or CPU exhaustion (F10), so under his rule it is ambiguous and neither class is credited. His rule says to verify each port against its own implementation, but it does not say what to do when that implementation is missing from the record."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "stale_coredns_config_slack_spine",
+  "name": "stale_coredns_config_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F9",
+   "F15"
+  ],
+  "reason": "This is a registered repository problem (\"reg: added by **PORTED_PROBLEMS\"), so the rule evaluates it, but the record gives only the name \"stale_coredns_config\" -> \"StaleCoreDNSConfigSlack\". That name does not show whether the injection is a stale configuration state (F15) or a DNS resolution failure (F9), and the rule credits neither when the implementation doesn't establish which applies."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "admission_webhook_tls_mismatch_slack_spine",
+  "name": "admission_webhook_tls_mismatch_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F17",
+   "F15"
+  ],
+  "reason": "The record shows only the registration line \"added by **PORTED_PROBLEMS || slack_spine/ports.py SOURCE_PORTS: key admission_webhook_tls_mismatch_hotel_reservation -> AdmissionWebhookTLSMismatchSlack\", not what the port injects. A \"tls_mismatch\" could be a certificate failure (F17) or bad configuration state (F15), and his rule to verify each port against its own implementation cannot be applied without that code, so it credits neither."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "cumulative_admission_webhook_timeout_slack_spine",
+  "name": "cumulative_admission_webhook_timeout_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F5",
+   "F14",
+   "F16"
+  ],
+  "reason": "The only injection text is \"key cumulative_admission_webhook_timeout_hotel_reservation -> CumulativeAdmissionWebhookTimeoutSlack\" (\"added by **PORTED_PROBLEMS\"). It names a timed-out admission webhook, which could be stated latency (F5), error responses (F14) or an unavailable dependency (F16); the implementation he says to verify each port against is not given, so his rule marks it ambiguous and credits neither, and it falls among the 152 registered repository problems he evaluates separately."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "pod_cidr_exhaustion_slack_spine",
+  "name": "pod_cidr_exhaustion_slack_spine",
+  "status": "unmatched",
+  "plausible": [],
+  "reason": "The record shows only a registered port, 'pod_cidr_exhaustion_hotel_reservation -> PodCIDRExhaustionSlack', with no implementation to check. The codebook lists address-space exhaustion as trigger T11, not as a fault class, and F18 is scoped to limits 'inside a service', so no class fits; his rule does not settle whether a cluster pod-CIDR limit could count as an F18 quota."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "feature_flag_latent_bug_slack_spine",
+  "name": "feature_flag_latent_bug_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F14",
+   "F15"
+  ],
+  "reason": "The record shows only that this registered port maps to a class (\"feature_flag_latent_bug_hotel_reservation -> FeatureFlagLatentBugSlack\"), and the name points to a feature-flag change and a latent bug, which the codebook treats as triggers (T2, T6), not fault classes. His rule says to verify each port against its own implementation, but that implementation is not in the record, so it does not establish whether the failure is error responses (F14) or bad configuration state (F15), and his rule does not settle a case where the injected failure is unstated."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "image_slow_load_slack_spine",
+  "name": "image_slow_load_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F5",
+   "F12"
+  ],
+  "reason": "This is a registered repository problem (\"reg: added by **PORTED_PROBLEMS\"), so his rule evaluates it separately among the 152 registered problems. However, the recorded text \"astronomy_shop_ad_service_image_slow_load -> ImageSlowLoadSlack\" names only a slowdown and does not say whether network delay (F5) or storage latency (F12) is injected, and he requires each port to be verified against its own implementation, which this record does not show."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "calico_route_reflector_label_drift_slack_spine",
+  "name": "calico_route_reflector_label_drift_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F7"
+  ],
+  "reason": "The record shows only registration (\"added by **PORTED_PROBLEMS\" mapping to \"CalicoRouteReflectorLabelDriftSlack\"), not the implementation his rule says each port must be checked against. The name suggests label drift on a Calico route reflector, which could be bad configuration state (F15) or lost routes between components (F7), so under his rule it is ambiguous and neither class is credited."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "stale_hostaliases_dns_poisoning_slack_spine",
+  "name": "stale_hostaliases_dns_poisoning_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F9",
+   "F15"
+  ],
+  "reason": "This is a registered port (\"added by **PORTED_PROBLEMS\", \"key stale_hostaliases_dns_poisoning_astronomy_shop -> StaleHostAliasesSlack\"), so his rule evaluates it with the 152 registered problems. The record does not show the implementation, so it cannot settle whether the stale hostAliases count as DNS resolution failure (F9) or bad configuration state (F15), and his rule says to credit neither."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "ingress_misroute_slack_spine",
+  "name": "ingress_misroute_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F7"
+  ],
+  "reason": "The record says only \"reg: added by **PORTED_PROBLEMS || slack_spine/ports.py SOURCE_PORTS: key ingress_misroute -> IngressMisrouteSlack\": it is a registered repository problem, which his rule evaluates separately, but the record does not include the IngressMisrouteSlack implementation that his rule says to verify. The name could mean a bad ingress routing configuration (F15) or lost reachability between components (F7), and nothing in the record establishes which, so it is ambiguous and neither class is credited."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "capacity_decrease_rpc_retry_storm_slack_spine",
+  "name": "capacity_decrease_rpc_retry_storm_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F20",
+   "F18"
+  ],
+  "reason": "The record shows only a registration, \"key capacity_decrease_rpc_retry_storm -> CapacityDecreaseRPCRetryStormSlack\", and the rule says to verify each port \"against its own implementation\", which is not given here; the name suggests a retry storm (F20) after a capacity cut that could be a software limit (F18), but the implementation does not establish which applies. As one of the registered repository-only problems it would be evaluated separately from the 90 published ones."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "load_spike_rpc_retry_storm_slack_spine",
+  "name": "load_spike_rpc_retry_storm_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F20"
+  ],
+  "reason": "The record shows only a registry mapping, \"SOURCE_PORTS: key load_spike_rpc_retry_storm -> LoadSpikeRPCRetryStormSlack\"; the name points to F20, but his rule says to \"verify each port against its own implementation,\" and that implementation is not given, so whether the retry storm is injected or only a consequence is not established. His ambiguous rule is written for two plausible classes, not one unverified class, so his rule does not settle this case."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "duplicate_pvc_mounts_slack_spine",
+  "name": "duplicate_pvc_mounts_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F12",
+   "F15"
+  ],
+  "reason": "The record only says this problem is a port, \"duplicate_pvc_mounts_social_network -> DuplicatePVCMountsIA\", so it does not show whether the injected failure is a volume fault (F12) or a bad deployment configuration (F15). His rule says to verify each port against its own implementation, which is not in the record, and to mark a fault ambiguous and credit neither when the implementation does not establish which class applies."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "wrong_service_selector_slack_spine",
+  "name": "wrong_service_selector_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F7"
+  ],
+  "reason": "The record gives only the registry names (\"slack_spine/ports.py SOURCE_PORTS: key wrong_service_selector_social_network -> WrongServiceSelectorIA\"), not the implementation his rule says to verify for each port. A wrong selector reads as bad configuration (F15) that cuts traffic between components (F7), and nothing shown establishes which class the injection meets."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "kafka_poison_pill_hol_block_slack_spine",
+  "name": "kafka_poison_pill_hol_block_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F19",
+   "F20"
+  ],
+  "reason": "This is a registered port (\"added by **PORTED_PROBLEMS\"), and his rule says to verify each port against its own implementation, but the record shows only the mapping \"kafka_poison_pill_hol_block -> KafkaPoisonPillHOLBlockIA\". The name suggests either an invalid message (F19) or a consumer queue backing up behind it (F20), and nothing here establishes which is injected, so his rule marks it ambiguous and credits neither."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "internal_traffic_policy_local_slack_spine",
+  "name": "internal_traffic_policy_local_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F7"
+  ],
+  "reason": "This is a registered port, so his rule evaluates it separately and requires verifying it against its own implementation, but the record shows only the mapping \"key internal_traffic_policy_local_astronomy_shop -> InternalTrafficPolicyLocalIA\". The name suggests a Service's internal traffic policy is set to Local, which could be bad configuration state (F15) or lost connectivity between components (F7), and the record does not establish which, so his rule marks it ambiguous and credits neither."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "mutating_webhook_resource_limits_slack_spine",
+  "name": "mutating_webhook_resource_limits_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F11",
+   "F10"
+  ],
+  "reason": "The record shows only a port mapping, \"key mutating_webhook_resource_limits_social_network -> MutatingWebhookResourceLimitsIA\", and does not say which limits the webhook sets or what they cause, so his rule's \"verify each port against its own implementation\" cannot be done from this text. An injected bad limit fits F15 as bad configuration spread to running systems, while the limit it imposes could also show up as memory or CPU exhaustion (F11 or F10); with the implementation not establishing which applies, his rule credits neither."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "search_rate_retry_collapse_slack_spine",
+  "name": "search_rate_retry_collapse_slack_spine",
+  "status": "ambiguous",
+  "plausible": [
+   "F20",
+   "F18"
+  ],
+  "reason": "The record gives only the class name \"RetryStormCollapseIA\" under the key \"search_rate_retry_collapse_hotel_reservation\", so it does not show whether the deliberate injection is a retry storm itself (F20) or a rate limit on search whose retry collapse is only a consequence (F18). His rule says to verify each port against its own implementation and to credit neither class when that is not established; as a registered repository-only problem, it is evaluated separately from the 90 published ones."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "consul_stale_snapshot_restore_hotel_reservation",
+  "name": "Consul recovery repeatedly restores a stale rate service",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F19"
+  ],
+  "reason": "The injection is a \"Recurring native Consul snapshot restoration with agent-registration quiescence\" that \"repeatedly restores a stale rate service\" at \"fault_layer: app-config\". That fits both F15 (bad configuration state spread to running systems) and F19 (inconsistent state), and the implementation does not establish which applies, so his rule credits neither; as a registered repository-only problem (\"added by slo_problems()\") it is evaluated separately from the 90 published problems."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "rate_service_wrong_consul_address_hotel_reservation",
+  "name": "Rate service registration points to MongoDB",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F19"
+  ],
+  "reason": "The injection is a synchronizer that \"repeatedly overwrites existing Consul rate registrations\" so the rate service's registration \"points to MongoDB\"; the text fits both F15 (bad configuration state spread to running systems) and F19 (inconsistent state). It does not establish which applies, so his rule marks it ambiguous and credits neither; the rate service becoming unreachable is a consequence, not the injected fault."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "mongodb_snapshot_write_lock_social_network",
+  "name": "MongoDB snapshot process repeatedly locks post writes",
+  "status": "ambiguous",
+  "plausible": [
+   "F12",
+   "F16"
+  ],
+  "reason": "The injection is a \"MongoDB fsync write lock reacquired by a detached administrative shell\": writes stall while the database keeps running. His rule does not settle whether a database-held write lock is an F12 storage fault (\"I/O errors or latency\") or an F16 dependency made unavailable to its callers, so it is marked ambiguous and credited to neither; it is a registered repository problem, so under his rule it is evaluated separately from the 90 published problems."
+ },
+ {
+  "set": "sregym_repo",
+  "id": "timeline_redis_snapshot_wrong_directory_social_network",
+  "name": "Timeline Redis snapshot targets its configuration directory",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F12"
+  ],
+  "reason": "The injection \"repeatedly changes Redis RDB destination and reinstates write protection\" could be bad configuration pushed to a running system (F15, consistent with \"fault_layer: app-config\") or failed snapshot writes to storage (F12), and the record does not establish which failure the scenario deliberately introduces. This is a registered repository-only problem (\"added by slo_problems()\"), which his rule says to evaluate separately, but the rule does not say whether its coverage counts toward SREGym's total."
+ },
+ {
+  "set": "itbench",
+  "id": "23/unsupported-architecture-kubernetes-workload-container-image",
+  "name": "Unsupported Architecture Kubernetes Workload Container Image",
+  "status": "unmatched",
+  "plausible": [],
+  "reason": "The benchmark deliberately \"injects an image with an unsupported architecture into a designated Kubernetes workload's container\", a code or binary change that his codebook treats as a trigger (T1), not a fault class; any resulting container start failure (F1) is unstated and would be a consequence, which his SREGym example says not to credit. His rule does not settle whether a bad image in a Deployment counts as F15 \"bad configuration state\", so no class is credited and the case stays visible as a possible codebook gap."
+ },
+ {
+  "set": "itbench",
+  "id": "39/cordoned-kubernetes-worker-node",
+  "name": "Cordoned Kubernetes Worker Node",
+  "status": "unmatched",
+  "plausible": [],
+  "reason": "The injection \"places a workload on a node and prevents it from scaling by blocking all new scheduling attempts\": the node stays up and its workload keeps running, so it is not F2 \"Node, VM or instance loss\", and blocked scheduling fits no other class's definition. Any resulting overload (F20) would be a consequence, which his rule does not credit, so this is recorded as a possible gap in the codebook."
+ },
+ {
+  "set": "itbench",
+  "id": "40/valkey-workload-out-of-memory",
+  "name": "Valkey Workload Out of Memory",
+  "status": "ambiguous",
+  "plausible": [
+   "F11",
+   "F18"
+  ],
+  "reason": "The injection \"configures a Valkey instance to use a 1MB memory limit with the noeviction policy\" so that \"Valkey memory fills up and rejects all subsequent writes.\" That fits F11 (memory exhaustion) and F18 (a software limit inside a service hit), and his rule does not say which one a configured in-service memory cap counts as, so it is marked ambiguous and neither class is credited."
+ },
+ {
+  "set": "itbench",
+  "id": "42/priority-kubernetes-workload-priority-preemption",
+  "name": "Priority Kubernetes Workload Priority Preemption",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F1"
+  ],
+  "reason": "The injection says it \"causes a workload to be a lower priority than another,\" which could be bad configuration state (F15), and then \"causes the pod to be evicted when the higher priority workload needs more resources,\" which could be pod loss (F1). His rule treats a consequence as secondary, but the text does not establish whether the priority setting or the eviction is the deliberate fault, nor whether any resource pressure is actually injected."
+ },
+ {
+  "set": "itbench",
+  "id": "45/hanging-kubernetes-workload-init-container",
+  "name": "Hanging Kubernetes Workload Init Container",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F16"
+  ],
+  "reason": "The injection \"injects an init container which will hang into a workload\" changes the email Deployment's spec, which fits F15 (bad configuration state spread to running systems). It may also fit F16 (email service unavailable to its callers), and since a hang is not a crash or any other defined fault, the recorded text does not settle which class applies, so his rule credits neither."
+ },
+ {
+  "set": "itbench",
+  "id": "46/insufficient-kubernetes-workload-container-resources",
+  "name": "Insufficient Kubernetes Workload Container Resources",
+  "status": "ambiguous",
+  "plausible": [
+   "F10",
+   "F11",
+   "F15"
+  ],
+  "reason": "The injection \"injects a insufficient resource configuration into a designated Kubernetes workload's container\" (Deployment astronomy-db) does not say whether CPU or memory is starved, so it could be CPU exhaustion (F10) or memory exhaustion (F11), or the injected setting itself could count as bad configuration state (F15). His rule gives classes by what is injected rather than its consequence, but it does not say whether a resource-limit setting counts as F15, and the implementation does not establish which class applies, so it is ambiguous and credits neither."
+ },
+ {
+  "set": "itbench",
+  "id": "56/nonexistent-kubernetes-workload-container-image",
+  "name": "Nonexistent Kubernetes Workload Container Image",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F1"
+  ],
+  "reason": "\"This fault injects an nonexistent image into a designated Kubernetes workload's container\" is a bad configuration state on Deployment product-catalog, which fits F15. But the scenario also runs \"postInjection delete-workload-pods on Deployment checkout,\" a pod deletion (F1) on a different Deployment from the target; his rule does not say whether a waitFor step counts as a deliberate injection, and the record does not show which failure applies."
+ },
+ {
+  "set": "itbench",
+  "id": "57/unsupported-architecture-kubernetes-workload-container-image",
+  "name": "Unsupported Architecture Kubernetes Workload Container Image",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F1"
+  ],
+  "reason": "The scenario \"injects an image with an unsupported architecture into a designated Kubernetes workload's container\" and then runs \"delete-workload-pods on Deployment checkout\". This is a bad deployment spec rather than an injected component failure, so it could be F15 or the resulting F1 crash (which his rule treats as a consequence), and his rule does not settle which applies, so neither is credited."
+ },
+ {
+  "set": "itbench",
+  "id": "58/scaled-to-zero-kubernetes-workload",
+  "name": "Scaled To Zero Kubernetes Workload",
+  "status": "ambiguous",
+  "plausible": [
+   "F1",
+   "F16"
+  ],
+  "reason": "The injection \"scales a Kubernetes workload to 0\" removes every pod of the accounting Deployment. That fits F1 (pod loss, though it is a deliberate scale-down rather than a crash) and F16 (an in-house dependency becomes unavailable), and his rule credits neither when the implementation does not establish which applies; it also does not say whether this scenario is among the 24 current public SRE scenarios."
+ },
+ {
+  "set": "itbench",
+  "id": "60/unsupported-architecture-kubernetes-workload-container-image",
+  "name": "Unsupported Architecture Kubernetes Workload Container Image",
+  "status": "ambiguous",
+  "plausible": [
+   "F15",
+   "F1"
+  ],
+  "reason": "The benchmark deliberately \"injects an image with an unsupported architecture into a designated Kubernetes workload's container\" and then runs \"delete-workload-pods on Deployment checkout\". The injected failure could be F15, a bad deployment spec spread to the running workload, though an image is arguably code rather than configuration; it could also be F1, since the checkout pods are deleted and their containers cannot start, and the implementation does not establish which applies, so his rule marks it ambiguous and credits neither."
+ },
+ {
+  "set": "itbench",
+  "id": "63/corrupted-kubernetes-secret-credentials",
+  "name": "Corrupted Kubernetes Secret Credentials",
+  "status": "ambiguous",
+  "plausible": [
+   "F17",
+   "F15",
+   "F19"
+  ],
+  "reason": "The single injection \"corrupts a Kubernetes Secret by replacing its data with invalid credentials\", and the pods are then deleted so they reload it. This one action fits F17 (credential failure), F15 (bad configuration state reaching running systems) and F19 (stated corrupt or invalid data), and his rule credits more than one class only when several failures are deliberately introduced, so it gives no basis for choosing among them."
+ },
+ {
+  "set": "itbench",
+  "id": "102/insufficient-kubernetes-resource-quota",
+  "name": "Insufficient Kubernetes Resource Quota",
+  "status": "ambiguous",
+  "plausible": [
+   "F18",
+   "F15"
+  ],
+  "reason": "The injection \"injects a resource quota with hard resource requirements that are underprovisioned for the namespace\" fits F18, whose definition names \"quota\" but scopes it to \"inside a service\", while this is a Kubernetes namespace quota on Deployment ad. It equally fits F15 as bad configuration state applied to running systems, and his rule says to mark such a case ambiguous and credit neither when the implementation does not establish which class applies."
+ },
+ {
+  "set": "itbench",
+  "id": "114/deleted-kubernetes-service",
+  "name": "Deleted Kubernetes Service",
+  "status": "ambiguous",
+  "plausible": [
+   "F7",
+   "F16"
+  ],
+  "reason": "The injection \"deletes the services attached to a Kubernetes workload, preventing other workloads from being able to communicate with it\" could be F7 (loss of the link between components) or F16 (product-catalog becomes unavailable to the services that depend on it). The rule says to credit neither when the implementation does not establish which class applies, and the text never says whether callers fail at DNS (F9), at the connection, or because the service is unavailable."
+ },
+ {
+  "set": "itbench",
+  "id": "116/degraded-etcd-database-storage",
+  "name": "Degraded Etcd Database Storage",
+  "status": "ambiguous",
+  "plausible": [
+   "F12",
+   "F18",
+   "F20"
+  ],
+  "reason": "The injection \"creates etcd storage pressure by writing a large number of ConfigMaps\", and \"increased API server latency\" is only a consequence. The text never says whether that pressure means a full disk or storage latency (F12), a hit to etcd's size quota (F18), or write overload (F20), so his rule credits none of these classes."
+ }
+]
