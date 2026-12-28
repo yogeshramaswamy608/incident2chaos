@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The lines that say who did what in `README.md` and `benchmark_gap/README.md` are brought level with the record. The author's part now names his request to LitmusChaos and his proposal to Krkn, the codebook line he changed for the gap table, how he labelled its 294 rows and the check against the code that he set and read. The gap table's page also says what had been put to him before he labelled. No code or data file changed.
 - `examples/public-reports/` is new: four experiments built from three public incident reports (Microsoft Azure of Dec 26, 2024, Red Hat of Apr 21, 2026 and IBM Cloud of Jun 2 and Jun 4, 2025), with the author's labels in his own words, what each file leaves out and what was seen when it ran on a kind cluster. The tool's code and the data files are unchanged.
 
 ## 0.4.1, Dec 23, 2026
